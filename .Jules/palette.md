@@ -17,3 +17,7 @@
 ## 2026-03-17 - Actionable Empty States
 **Learning:** Empty list states (like the "Nothing in this category" view) without direct call-to-actions create dead-ends for the user. When users are told what they *could* do (e.g., "Add places from your Google Maps list"), forcing them to manually discover how to do so (by hunting for the Import tab) adds friction to the onboarding flow.
 **Action:** Always provide an explicit, actionable Call-To-Action (CTA) button directly within empty state containers to route users smoothly to the solution, using existing UI components like `.bt-add`.
+
+## 2026-05-23 - Modals, Esc Key, & Focus Stack Management
+**Learning:** Managing keyboard accessibility in custom nested overlays (like neighborhood pickers or detail collections) without native `<dialog>` elements is error-prone. Simple single-variable `lastFocus` states break when users navigate multiple layers deep. Also, without an overarching `Escape` key event handler based on explicit UI logic (e.g., checking `st.screen` before `st.tab`), screen reader/keyboard users can become irreversibly trapped in overlays.
+**Action:** Always utilize an array-based stack strategy (`st.focusHistory.push()` on open, `.pop().focus()` on close) to reliably trace and restore focus across deep navigation layers. Bind `Escape` to globally dismiss top-level overlays reflecting visual hierarchy. Add visual `<span class="shortcut">esc</span>` hints directly to the Back/Close buttons to educate users.
