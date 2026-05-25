@@ -1,0 +1,3 @@
+## 2024-05-25 - App-like Keyboard Focus and History
+**Learning:** For a single-page app managing nested overlays without true routes, storing `document.activeElement` onto a `focusHistory` stack before opening overlays, and calling `.focus({ preventScroll: true })` on `.pop()` upon dismissal, is essential for preserving context for keyboard/screen reader users. Combining this with a global `Escape` key handler that respects the visual hierarchy ensures robust accessibility.
+**Action:** Always maintain a stateful `focusHistory` stack and global `Escape` key handler when implementing full-screen or nested DOM overlays in vanilla JS to prevent abrupt focus loss.
