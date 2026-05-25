@@ -17,3 +17,7 @@
 ## 2026-03-17 - Actionable Empty States
 **Learning:** Empty list states (like the "Nothing in this category" view) without direct call-to-actions create dead-ends for the user. When users are told what they *could* do (e.g., "Add places from your Google Maps list"), forcing them to manually discover how to do so (by hunting for the Import tab) adds friction to the onboarding flow.
 **Action:** Always provide an explicit, actionable Call-To-Action (CTA) button directly within empty state containers to route users smoothly to the solution, using existing UI components like `.bt-add`.
+
+## 2026-03-18 - Missing Labels on Placeholder-only Inputs
+**Learning:** The application's minimalist design relies on placeholder text for the import fields (URL and paste area) without visible `<label>` elements. Screen readers may skip the field's purpose, as placeholder text alone is insufficient for accessibility.
+**Action:** Always ensure that text inputs (`<input>`, `<textarea>`) lacking a visibly associated `<label>` element include an explicit `aria-label` attribute to describe their purpose to assistive technologies.
