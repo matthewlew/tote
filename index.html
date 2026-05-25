@@ -1323,11 +1323,12 @@ function renderNeighborhoods() {
   const container = document.getElementById('nbhdList');
   container.innerHTML = '';
   const boroughs = [...new Set(NEIGHBORHOODS.map(n => n.borough))];
+  const frag = document.createDocumentFragment();
   boroughs.forEach(b => {
     const lbl = document.createElement('div');
     lbl.className = 'nbhd-borough-label';
     lbl.textContent = b;
-    container.appendChild(lbl);
+    frag.appendChild(lbl);
 
     NEIGHBORHOODS.filter(n => n.borough === b).forEach(nbhd => {
       const nearby = PLACES.filter(p =>
@@ -1344,9 +1345,10 @@ function renderNeighborhoods() {
           <span class="nbhd-arr">→</span>
         </span>`;
       btn.addEventListener('click', () => selectNeighborhood(nbhd));
-      container.appendChild(btn);
+      frag.appendChild(btn);
     });
   });
+  container.appendChild(frag);
 }
 
 function selectNeighborhood(nbhd) {
@@ -1379,6 +1381,7 @@ function renderList(animate = false) {
   if (!items.length) { emptyEl.classList.add('show'); return; }
   emptyEl.classList.remove('show');
 
+  const frag = document.createDocumentFragment();
   items.forEach((p, i) => {
     const li = document.createElement('li');
     li.className = 'place' + (animate ? ' animate-in' : '');
@@ -1427,9 +1430,9 @@ function renderList(animate = false) {
         </div>
       </div>`;
 
-    listEl.appendChild(li);
+    frag.appendChild(li);
   });
-
+  listEl.appendChild(frag);
 }
 
 /* ══════════════════════════════════════════════
@@ -1575,15 +1578,31 @@ function parseGoogleMapsHTML(html) {
   while ((m = nameRe.exec(html)) !== null) nameHits.push({ name: m[1], idx: m.index });
 
   const usedCoords = new Set();
-  nameHits.forEach(nh => {
-    const nearby = coordHits.find(ch =>
-      !usedCoords.has(ch.idx) && Math.abs(ch.idx - nh.idx) < 800
-    );
-    if (!nearby) return;
-    if (/^(https?|www\.|Google|Maps|null|true|false)/i.test(nh.name)) return;
+  let coordIdx = 0;
+  const window = 800;
+
+  for (let i = 0; i < nameHits.length; i++) {
+    const nh = nameHits[i];
+    /* Skip coords that are too far behind */
+    while (coordIdx < coordHits.length && coordHits[coordIdx].idx <= nh.idx - window) {
+      coordIdx++;
+    }
+
+    let nearby = null;
+    for (let j = coordIdx; j < coordHits.length; j++) {
+      const ch = coordHits[j];
+      if (ch.idx >= nh.idx + window) break; /* Exceeded window */
+      if (!usedCoords.has(ch.idx)) {
+        nearby = ch;
+        break;
+      }
+    }
+
+    if (!nearby) continue;
+    if (/^(https?|www\.|Google|Maps|null|true|false)/i.test(nh.name)) continue;
     usedCoords.add(nearby.idx);
     places.push(makePlace(nh.name, { lat: nearby.lat, lng: nearby.lng }));
-  });
+  }
   if (places.length) return places;
 
   /* ── Strategy 3: Open Graph / title fallback (at least get the list name) ──
@@ -1969,6 +1988,7 @@ function renderExploreIndex() {
     near2: nearbyCount(c, 2.5),
   })).sort((a, b) => b.near1 - a.near1 || b.near2 - a.near2);
 
+  const fragColl = document.createDocumentFragment();
   sorted.forEach(coll => {
     const card = document.createElement('div');
     card.className = 'coll-card';
@@ -1995,8 +2015,9 @@ function renderExploreIndex() {
     card.addEventListener('keydown', e => {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCollection(coll); }
     });
-    listEl.appendChild(card);
+    fragColl.appendChild(card);
   });
+  listEl.appendChild(fragColl);
 }
 
 function openCollection(coll) {
@@ -2062,6 +2083,7 @@ function renderCollectionDetail(coll) {
   });
 
   const listEl = document.getElementById('collPlaceList');
+  const fragPlace = document.createDocumentFragment();
   sorted.forEach((p, i) => {
     const saved = isSavedPlace(p.name);
     const li = document.createElement('li');
@@ -2120,8 +2142,9 @@ function renderCollectionDetail(coll) {
       });
     }
 
-    listEl.appendChild(li);
+    fragPlace.appendChild(li);
   });
+  listEl.appendChild(fragPlace);
 }
 
 /* ══════════════════════════════════════════════
