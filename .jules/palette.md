@@ -1,0 +1,3 @@
+## 2026-05-26 - Escape Key Handling & Focus Management
+**Learning:** Proper keyboard accessibility requires global `Escape` key handling to dismiss overlays and expanded states, but just dismissing isn't enough—focus must be reliably returned to the originating element (the button that opened it or the row that expanded) using a stack-based `focusHistory`. Otherwise, keyboard users lose their place entirely.
+**Action:** Always implement `Escape` handling for overlays and interactive expandables, ensuring the evaluation order correctly matches the visual hierarchy. Crucially, always use a `focusHistory` array stack to track and restore `document.activeElement` when navigating back.
