@@ -11,3 +11,7 @@
 ## 2026-03-15 - RegExp Precompilation
 **Learning:** Re-instantiating the same regular expression literal inside a `.forEach` render loop adds a measurable overhead to execution time because the regex engine compiles it repeatedly.
 **Action:** When working with vanilla JS, extract constant regex patterns and assign them to a variable outside the render loop or function to avoid redundant compilations.
+
+## 2026-03-16 - Optimizing Sorted Array Matching
+**Learning:** In parseGoogleMapsHTML, nameHits and coordHits are inherently sorted by their idx property from the regex exec() loop. Using find() inside a forEach to match them creates an O(N*M) nested scan.
+**Action:** Use a two-pointer approach with a moving index and an early-break condition to match nearby elements, converting the O(N*M) search into O(N+M) complexity.
