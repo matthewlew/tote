@@ -1237,6 +1237,8 @@ const CATS = ['All','Coffee','Food','Bars','Shops','Culture'];
 const st = {
   screen:   'loading',
   tab:      'list',
+  screenHistory: [],
+  focusHistory: [],
   cat:      'All',
   openId:   null,
   locMode:  null,
@@ -1271,7 +1273,10 @@ function filteredPlaces() {
 
 function mapsUrl(q) { return 'https://www.google.com/maps/search/?api=1&query=' + q; }
 
-function showScreen(id) {
+function showScreen(id, skipHistory = false) {
+  if (!skipHistory && st.screen !== 's-loading' && st.screen !== id) {
+    st.screenHistory.push(st.screen);
+  }
   ['s-loading','s-location','s-nbhd','s-app'].forEach(s => {
     const el = document.getElementById(s);
     if (el) el.hidden = (s !== id);
@@ -1288,7 +1293,9 @@ function requestGeo() {
     pos => {
       st.refLat   = pos.coords.latitude;
       st.refLng   = pos.coords.longitude;
-      st.locMode  = 'gps';
+      st.screenHistory = [];
+  st.focusHistory = [];
+  st.locMode  = 'gps';
       st.locLabel = 'Your Location';
       st.locSub   = 'GPS · live';
       updateLocUI();
@@ -1301,6 +1308,8 @@ function requestGeo() {
 }
 
 function simulateGPS() {
+  st.screenHistory = [];
+  st.focusHistory = [];
   st.locMode  = 'gps';
   st.locLabel = 'Your Location';
   st.locSub   = 'GPS · live';
@@ -1352,6 +1361,8 @@ function renderNeighborhoods() {
 function selectNeighborhood(nbhd) {
   st.refLat   = nbhd.lat;
   st.refLng   = nbhd.lng;
+  st.screenHistory = [];
+  st.focusHistory = [];
   st.locMode  = 'neighborhood';
   st.locLabel = nbhd.name;
   st.locSub   = nbhd.borough + ', NY';
@@ -2000,6 +2011,7 @@ function renderExploreIndex() {
 }
 
 function openCollection(coll) {
+  if (document.activeElement && document.activeElement !== document.body) st.focusHistory.push(document.activeElement);
   document.getElementById('exploreIndex').hidden  = true;
   document.getElementById('exploreDetail').hidden = false;
   renderCollectionDetail(coll);
@@ -2007,6 +2019,10 @@ function openCollection(coll) {
 
 function closeCollection() {
   document.getElementById('exploreDetail').hidden = true;
+  const focusEl = st.focusHistory.pop();
+  if (focusEl && !focusEl.hidden && !focusEl.closest('[hidden]')) {
+    focusEl.focus();
+  }
   document.getElementById('exploreIndex').hidden  = false;
 }
 
@@ -2156,13 +2172,22 @@ function bindEvents() {
 
   document.getElementById('btnEnableLoc').addEventListener('click', simulateGPS);
   document.getElementById('btnBrowseNbhd').addEventListener('click', () => {
+    if (document.activeElement && document.activeElement !== document.body) st.focusHistory.push(document.activeElement);
     renderNeighborhoods();
     showScreen('s-nbhd');
   });
 
-  document.getElementById('btnNbhdBack').addEventListener('click', () => showScreen('s-location'));
+  document.getElementById('btnNbhdBack').addEventListener('click', () => {
+    const prev = st.screenHistory.pop() || 's-location';
+    showScreen(prev, true);
+    const focusEl = st.focusHistory.pop();
+    if (focusEl && !focusEl.hidden && !focusEl.closest('[hidden]')) {
+      focusEl.focus();
+    }
+  });
 
   document.getElementById('btnChangeLoc').addEventListener('click', () => {
+    if (document.activeElement && document.activeElement !== document.body) st.focusHistory.push(document.activeElement);
     renderNeighborhoods();
     showScreen('s-nbhd');
   });
@@ -2199,6 +2224,24 @@ function bindEvents() {
         simulateGPS(); /* or requestGeo() in prod */
       } else {
         simulateGPS();
+      }
+      return;
+    }
+
+    /* Escape handling */
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      if (st.screen === 's-nbhd') {
+        const prev = st.screenHistory.pop() || 's-location';
+        showScreen(prev, true);
+        const focusEl = st.focusHistory.pop();
+        if (focusEl && !focusEl.hidden && !focusEl.closest('[hidden]')) { focusEl.focus(); }
+      } else if (st.tab === 'explore' && !document.getElementById('exploreDetail').hidden) {
+        closeCollection();
+      } else if (st.openId) {
+        const rowToFocus = document.querySelector(`.place[data-pid="${st.openId}"] .p-row`);
+        toggleItem(st.openId);
+        if (rowToFocus) { rowToFocus.focus(); rowToFocus.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
       }
       return;
     }
