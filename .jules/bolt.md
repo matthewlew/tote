@@ -11,3 +11,7 @@
 ## 2026-03-15 - RegExp Precompilation
 **Learning:** Re-instantiating the same regular expression literal inside a `.forEach` render loop adds a measurable overhead to execution time because the regex engine compiles it repeatedly.
 **Action:** When working with vanilla JS, extract constant regex patterns and assign them to a variable outside the render loop or function to avoid redundant compilations.
+
+## 2026-05-28 - Optimizing regex match processing with Two-Pointer logic
+**Learning:** In `index.html`, `nameHits` and `coordHits` arrays generated via regex `exec()` on the same HTML string are inherently sorted by their `idx` property. Using a nested loop (like `.find()`) to match these array items results in O(N*M) complexity, causing significant performance degradation when parsing large external HTML strings.
+**Action:** When matching nearby elements between two sequentially generated arrays, use a two-pointer approach with a moving index and an early-break condition (e.g., `coordHits[coordIdx].idx <= nh.idx - window` for skipping and `ch.idx >= nh.idx + window` for breaking) to achieve O(N+M) complexity instead of O(N*M).
