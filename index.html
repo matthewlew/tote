@@ -1575,10 +1575,24 @@ function parseGoogleMapsHTML(html) {
   while ((m = nameRe.exec(html)) !== null) nameHits.push({ name: m[1], idx: m.index });
 
   const usedCoords = new Set();
+  const windowSize = 800;
+  let coordIdx = 0;
+
   nameHits.forEach(nh => {
-    const nearby = coordHits.find(ch =>
-      !usedCoords.has(ch.idx) && Math.abs(ch.idx - nh.idx) < 800
-    );
+    while (coordIdx < coordHits.length && coordHits[coordIdx].idx <= nh.idx - windowSize) {
+      coordIdx++;
+    }
+
+    let nearby = null;
+    for (let i = coordIdx; i < coordHits.length; i++) {
+      const ch = coordHits[i];
+      if (ch.idx >= nh.idx + windowSize) break;
+      if (!usedCoords.has(ch.idx)) {
+        nearby = ch;
+        break;
+      }
+    }
+
     if (!nearby) return;
     if (/^(https?|www\.|Google|Maps|null|true|false)/i.test(nh.name)) return;
     usedCoords.add(nearby.idx);
