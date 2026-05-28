@@ -1244,6 +1244,8 @@ const st = {
   locSub:   'Manhattan, NY',
   refLat:   40.7150,
   refLng:  -73.9861,
+  screenHistory: [],
+  focusHistory: []
 };
 
 /* ══════════════════════════════════════════════
@@ -1271,7 +1273,11 @@ function filteredPlaces() {
 
 function mapsUrl(q) { return 'https://www.google.com/maps/search/?api=1&query=' + q; }
 
-function showScreen(id) {
+function showScreen(id, skipHistory = false) {
+  if (!skipHistory && st.screen && st.screen !== 's-loading' && st.screen !== id) {
+    if(!st.screenHistory) st.screenHistory = [];
+    st.screenHistory.push(st.screen);
+  }
   ['s-loading','s-location','s-nbhd','s-app'].forEach(s => {
     const el = document.getElementById(s);
     if (el) el.hidden = (s !== id);
@@ -2000,6 +2006,10 @@ function renderExploreIndex() {
 }
 
 function openCollection(coll) {
+  if (document.activeElement && document.activeElement !== document.body) {
+    if(!st.focusHistory) st.focusHistory = [];
+    st.focusHistory.push(document.activeElement);
+  }
   document.getElementById('exploreIndex').hidden  = true;
   document.getElementById('exploreDetail').hidden = false;
   renderCollectionDetail(coll);
@@ -2008,6 +2018,10 @@ function openCollection(coll) {
 function closeCollection() {
   document.getElementById('exploreDetail').hidden = true;
   document.getElementById('exploreIndex').hidden  = false;
+  const toFocus = st.focusHistory && st.focusHistory.length ? st.focusHistory.pop() : null;
+  if (toFocus && toFocus.focus) {
+    toFocus.focus({ preventScroll: true });
+  }
 }
 
 function renderCollectionDetail(coll) {
@@ -2160,9 +2174,20 @@ function bindEvents() {
     showScreen('s-nbhd');
   });
 
-  document.getElementById('btnNbhdBack').addEventListener('click', () => showScreen('s-location'));
+  document.getElementById('btnNbhdBack').addEventListener('click', () => {
+    const prev = st.screenHistory && st.screenHistory.length ? st.screenHistory.pop() : 's-location';
+    showScreen(prev, true);
+    const toFocus = st.focusHistory && st.focusHistory.length ? st.focusHistory.pop() : null;
+    if (toFocus && toFocus.focus && !document.getElementById(prev).hidden) {
+      toFocus.focus({ preventScroll: true });
+    }
+  });
 
   document.getElementById('btnChangeLoc').addEventListener('click', () => {
+    if (document.activeElement && document.activeElement !== document.body) {
+      if(!st.focusHistory) st.focusHistory = [];
+      st.focusHistory.push(document.activeElement);
+    }
     renderNeighborhoods();
     showScreen('s-nbhd');
   });
@@ -2191,6 +2216,26 @@ function bindEvents() {
   document.addEventListener('keydown', e => {
     /* Ignore if focused on input/textarea */
     if (['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+
+    /* Global Escape to dismiss overlays / expand states */
+    if (e.key === 'Escape') {
+      if (st.screen === 's-nbhd') {
+        const prev = st.screenHistory && st.screenHistory.length ? st.screenHistory.pop() : 's-location';
+        showScreen(prev, true);
+        const toFocus = st.focusHistory && st.focusHistory.length ? st.focusHistory.pop() : null;
+        if (toFocus && toFocus.focus && !document.getElementById(prev).hidden) {
+          toFocus.focus({ preventScroll: true });
+        }
+      } else if (!document.getElementById('exploreDetail').hidden) {
+        closeCollection();
+      } else if (st.openId !== null) {
+        const openedId = st.openId;
+        toggleItem(st.openId);
+        const row = document.querySelector(`.p-row[data-id="${openedId}"]`);
+        if (row) row.focus({ preventScroll: true });
+      }
+      return;
+    }
 
     /* Location shortcut */
     if (e.key === 'l' || e.key === 'L') {

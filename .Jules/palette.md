@@ -17,3 +17,7 @@
 ## 2026-03-17 - Actionable Empty States
 **Learning:** Empty list states (like the "Nothing in this category" view) without direct call-to-actions create dead-ends for the user. When users are told what they *could* do (e.g., "Add places from your Google Maps list"), forcing them to manually discover how to do so (by hunting for the Import tab) adds friction to the onboarding flow.
 **Action:** Always provide an explicit, actionable Call-To-Action (CTA) button directly within empty state containers to route users smoothly to the solution, using existing UI components like `.bt-add`.
+
+## 2026-05-28 - Consistent Modal and Expand Dismissal Focus
+**Learning:** Dismissing a full-screen overlay (`s-nbhd`) or expanded modal view (`exploreDetail`) via the "Escape" key frequently resulted in lost focus, breaking keyboard navigation because `focus()` was either ignored or returned to the `body` element.
+**Action:** Always capture `document.activeElement` into a dedicated array stack (`focusHistory`) before triggering an overlay or modal change, and carefully restore focus by popping the stack when "Escape" or a close button is pressed. Make sure `document.activeElement` is valid and not `document.body` before saving it.
