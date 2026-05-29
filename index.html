@@ -1244,6 +1244,8 @@ const st = {
   locSub:   'Manhattan, NY',
   refLat:   40.7150,
   refLng:  -73.9861,
+  focusHistory: [],
+  screenHistory: [],
 };
 
 /* ══════════════════════════════════════════════
@@ -1271,7 +1273,13 @@ function filteredPlaces() {
 
 function mapsUrl(q) { return 'https://www.google.com/maps/search/?api=1&query=' + q; }
 
-function showScreen(id) {
+function showScreen(id, skipHistory = false) {
+  if (!skipHistory && st.screen && st.screen !== 's-loading' && st.screen !== id) {
+    st.screenHistory.push(st.screen);
+  }
+  if (id === 's-app' || id === 's-location' || id === 's-loading') {
+      st.screenHistory = []; // Reset history on main views if needed or based on specific rules
+  }
   ['s-loading','s-location','s-nbhd','s-app'].forEach(s => {
     const el = document.getElementById(s);
     if (el) el.hidden = (s !== id);
@@ -1283,6 +1291,8 @@ function showScreen(id) {
    LOCATION
 ══════════════════════════════════════════════ */
 function requestGeo() {
+  st.screenHistory = [];
+  st.focusHistory = [];
   if (!navigator.geolocation) { showScreen('s-location'); return; }
   navigator.geolocation.getCurrentPosition(
     pos => {
@@ -1301,6 +1311,8 @@ function requestGeo() {
 }
 
 function simulateGPS() {
+  st.screenHistory = [];
+  st.focusHistory = [];
   st.locMode  = 'gps';
   st.locLabel = 'Your Location';
   st.locSub   = 'GPS · live';
@@ -1350,6 +1362,8 @@ function renderNeighborhoods() {
 }
 
 function selectNeighborhood(nbhd) {
+  st.screenHistory = [];
+  st.focusHistory = [];
   st.refLat   = nbhd.lat;
   st.refLng   = nbhd.lng;
   st.locMode  = 'neighborhood';
@@ -2000,6 +2014,9 @@ function renderExploreIndex() {
 }
 
 function openCollection(coll) {
+  if (document.activeElement && document.activeElement !== document.body) {
+    st.focusHistory.push(document.activeElement);
+  }
   document.getElementById('exploreIndex').hidden  = true;
   document.getElementById('exploreDetail').hidden = false;
   renderCollectionDetail(coll);
@@ -2008,6 +2025,10 @@ function openCollection(coll) {
 function closeCollection() {
   document.getElementById('exploreDetail').hidden = true;
   document.getElementById('exploreIndex').hidden  = false;
+  if (st.focusHistory.length) {
+    const el = st.focusHistory.pop();
+    if (el && el !== document.body && !el.hidden) el.focus();
+  }
 }
 
 function renderCollectionDetail(coll) {
@@ -2156,6 +2177,9 @@ function bindEvents() {
 
   document.getElementById('btnEnableLoc').addEventListener('click', simulateGPS);
   document.getElementById('btnBrowseNbhd').addEventListener('click', () => {
+    if (document.activeElement && document.activeElement !== document.body) {
+      st.focusHistory.push(document.activeElement);
+    }
     renderNeighborhoods();
     showScreen('s-nbhd');
   });
@@ -2163,6 +2187,9 @@ function bindEvents() {
   document.getElementById('btnNbhdBack').addEventListener('click', () => showScreen('s-location'));
 
   document.getElementById('btnChangeLoc').addEventListener('click', () => {
+    if (document.activeElement && document.activeElement !== document.body) {
+      st.focusHistory.push(document.activeElement);
+    }
     renderNeighborhoods();
     showScreen('s-nbhd');
   });
@@ -2191,6 +2218,35 @@ function bindEvents() {
   document.addEventListener('keydown', e => {
     /* Ignore if focused on input/textarea */
     if (['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+
+
+    /* Escape Key: Close overlays/modals */
+    if (e.key === 'Escape') {
+      if (st.screen === 's-nbhd') {
+        e.preventDefault();
+        const prev = st.screenHistory.pop();
+        if (prev) {
+            showScreen(prev, true);
+        } else {
+            showScreen('s-location', true); // Fallback
+        }
+        if (st.focusHistory.length) {
+            const el = st.focusHistory.pop();
+            if (el && el !== document.body && !el.hidden) el.focus();
+        }
+        return;
+      }
+      if (st.screen === 's-app' && st.openId !== null) {
+        e.preventDefault();
+        toggleItem(st.openId);
+        return;
+      }
+      if (st.screen === 's-app' && st.tab === 'explore' && !document.getElementById('exploreDetail').hidden) {
+        e.preventDefault();
+        closeCollection();
+        return;
+      }
+    }
 
     /* Location shortcut */
     if (e.key === 'l' || e.key === 'L') {
