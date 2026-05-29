@@ -1172,6 +1172,7 @@
 /* ══════════════════════════════════════════════
    DATA
 ══════════════════════════════════════════════ */
+const RE_NORMALIZE = /[^a-z0-9]/g;
 const DEFAULT_PLACES = [
   { id:1,  name:"Cafe Integral",       cat:"Coffee",  tag:"Single-origin espresso from Nicaragua", lat:40.7200, lng:-73.9942, desc:"Family-owned roaster. The cortado is their calling card — they rotate seasonally. Small space with focused energy. Cash appreciated.", q:"Cafe+Integral+149+Elizabeth+St+New+York+NY" },
   { id:2,  name:"Scarr's Pizza",       cat:"Food",    tag:"Organic flour, old-school slice",        lat:40.7173, lng:-73.9895, desc:"Fresh mozzarella, organic flour, a plain slice that tastes exactly like pizza should. Counter seating is the move. Expect a weekend line.", q:"Scarr%27s+Pizza+22+Orchard+St+New+York+NY" },
@@ -1204,7 +1205,7 @@ function nextId() { return _nextId++; }
 /* Add incoming places, deduplicate against existing ones.
    Returns { added[], skipped[] } */
 function addPlaces(incoming) {
-  const norm = n => n.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const norm = n => n.toLowerCase().replace(RE_NORMALIZE, '');
   const existing = new Set(PLACES.map(p => norm(p.name)));
   const added = [], skipped = [];
   incoming.forEach(p => {
@@ -1575,10 +1576,24 @@ function parseGoogleMapsHTML(html) {
   while ((m = nameRe.exec(html)) !== null) nameHits.push({ name: m[1], idx: m.index });
 
   const usedCoords = new Set();
+  let coordIdx = 0;
+  const window = 800;
   nameHits.forEach(nh => {
-    const nearby = coordHits.find(ch =>
-      !usedCoords.has(ch.idx) && Math.abs(ch.idx - nh.idx) < 800
-    );
+    // Advance coordIdx until coords are within window or ahead
+    while (coordIdx < coordHits.length && coordHits[coordIdx].idx <= nh.idx - window) {
+      coordIdx++;
+    }
+
+    // Search within window
+    let i = coordIdx;
+    let nearby = null;
+    while (i < coordHits.length && coordHits[i].idx < nh.idx + window) {
+      if (!usedCoords.has(coordHits[i].idx)) {
+        nearby = coordHits[i];
+        break;
+      }
+      i++;
+    }
     if (!nearby) return;
     if (/^(https?|www\.|Google|Maps|null|true|false)/i.test(nh.name)) return;
     usedCoords.add(nearby.idx);
@@ -1655,12 +1670,12 @@ function parsePastedList(text) {
        the duplicate-name line that ChatGPT format produces */
     let address = '';
     let j = i + 1;
-    const normName = name.toLowerCase().replace(/[^a-z0-9]/g, '');
+    const normName = name.toLowerCase().replace(RE_NORMALIZE, '');
     while (j < lines.length && j <= i + 6) {
       const next = lines[j];
       if (isAddress(next)) { address = cleanAddress(next); j++; break; }
       const nextClean = cleanPlaceName(next);
-      const normNext = nextClean.toLowerCase().replace(/[^a-z0-9]/g, '');
+      const normNext = nextClean.toLowerCase().replace(RE_NORMALIZE, '');
       /* Treat as same place if one normalized name is a prefix of the other
          (handles "Felix Roasting Co." vs "Felix Roasting Co, Hotel Hugo Soho") */
       const isVariant = nextClean === name ||
@@ -1679,7 +1694,7 @@ function parsePastedList(text) {
 /* Groups same-name entries for disambiguation.
    Returns { unambiguous: Place[], ambiguous: { name, candidates[] }[] } */
 function groupForDisambig(rawEntries) {
-  const norm = n => n.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const norm = n => n.toLowerCase().replace(RE_NORMALIZE, '');
   const byName = new Map();
   rawEntries.forEach(e => {
     const key = norm(e.name);
@@ -1817,7 +1832,7 @@ function initImport() {
     }
 
     /* Filter out names already in PLACES */
-    const norm = n => n.toLowerCase().replace(/[^a-z0-9]/g, '');
+    const norm = n => n.toLowerCase().replace(RE_NORMALIZE, '');
     const existingNames = new Set(PLACES.map(p => norm(p.name)));
     const newRaw = raw.filter(e => !existingNames.has(norm(e.name)));
     const dupCount = raw.length - newRaw.length;
@@ -1952,7 +1967,7 @@ function nearbyCount(coll, radius) {
 }
 
 function isSavedPlace(name) {
-  const norm = n => n.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const norm = n => n.toLowerCase().replace(RE_NORMALIZE, '');
   return PLACES.some(p => norm(p.name) === norm(name));
 }
 
