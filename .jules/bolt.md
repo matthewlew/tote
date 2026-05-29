@@ -11,3 +11,7 @@
 ## 2026-03-15 - RegExp Precompilation
 **Learning:** Re-instantiating the same regular expression literal inside a `.forEach` render loop adds a measurable overhead to execution time because the regex engine compiles it repeatedly.
 **Action:** When working with vanilla JS, extract constant regex patterns and assign them to a variable outside the render loop or function to avoid redundant compilations.
+
+## 2026-05-29 - O(N*M) array find inside loop
+**Learning:** Using `Array.prototype.find()` inside a loop over another array with a sliding window condition (`Math.abs(ch.idx - nh.idx) < window`) creates an `O(N*M)` complexity algorithm. Because regex matches from `exec()` are already naturally sorted by string index, a two-pointer sliding window approach reduces complexity to `O(N+M)`.
+**Action:** When matching two inherently sorted arrays of hits/matches, avoid full array iterations per element. Use a two-pointer advancing index to achieve linear time complexity.
