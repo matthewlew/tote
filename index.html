@@ -491,6 +491,16 @@
     .p-row:active { background: var(--raised); }
     .p-row:focus-visible { outline: 1px solid var(--bd); outline-offset: -1px; background: var(--surface); }
 
+    /* Focus styles for buttons/interactive elements */
+    button:focus-visible,
+    a:focus-visible,
+    [role="tab"]:focus-visible,
+    .maps-btn:focus-visible {
+      outline: 2px solid var(--bd);
+      outline-offset: 2px;
+    }
+
+
     /* Distance */
     .p-dist { padding-top: 2px; }
     .d-n {
