@@ -2192,6 +2192,30 @@ function bindEvents() {
     /* Ignore if focused on input/textarea */
     if (['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
 
+    /* Escape key handling */
+    if (e.key === 'Escape') {
+      if (!document.getElementById('s-nbhd').hidden) {
+        document.getElementById('btnNbhdBack').click();
+        const trigger = document.getElementById('btnBrowseNbhd');
+        if (trigger) trigger.focus();
+        return;
+      }
+      if (st.screen === 's-app' && st.tab === 'explore' && !document.getElementById('exploreDetail').hidden) {
+        const btn = document.querySelector('.coll-back');
+        if (btn) btn.click();
+        else closeCollection();
+        return;
+      }
+      if (st.screen === 's-app' && st.tab === 'list' && st.openId !== null) {
+        const prevId = st.openId;
+        st.openId = null;
+        renderList(false);
+        const row = document.getElementById('p-' + prevId);
+        if (row) row.focus();
+        return;
+      }
+    }
+
     /* Location shortcut */
     if (e.key === 'l' || e.key === 'L') {
       e.preventDefault();
