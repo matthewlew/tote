@@ -1077,7 +1077,7 @@
       <!-- ── Link mode ── -->
       <div id="importModeLink" class="import-mode-section">
         <div class="import-field">
-          <input class="import-input" id="importInput" type="url" inputmode="url"
+          <input class="import-input" id="importInput" type="url" inputmode="url" aria-label="Google Maps list URL"
             autocomplete="off" autocorrect="off" spellcheck="false"
             placeholder="https://maps.app.goo.gl/… or maps.google.com/…" />
         </div>
@@ -1115,7 +1115,7 @@
       <!-- ── Paste mode ── -->
       <div id="importModePaste" class="import-mode-section" hidden>
         <div class="import-field import-field-area">
-          <textarea class="import-textarea" id="importPasteArea"
+          <textarea class="import-textarea" id="importPasteArea" aria-label="Paste your text list"
             placeholder="Paste your list here — one place per line, or copied directly from Google Maps…"></textarea>
         </div>
 
@@ -1403,7 +1403,7 @@ function renderList(animate = false) {
           <div class="p-tag">${p.tag}</div>
         </div>
         <div class="p-chev" aria-hidden="true">
-          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
             <polyline points="6 9 12 15 18 9"/>
           </svg>
         </div>
