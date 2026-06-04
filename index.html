@@ -1169,6 +1169,11 @@
 </div>
 
 <script>
+/* ⚡ Bolt Optimization: RegExp Precompilation
+   What: Extracted the /[^a-z0-9]/g regex to a global constant.
+   Why: Re-instantiating the same regex inside frequently called functions (like isSavedPlace or norm) causes the regex engine to redundantly compile it, adding overhead.
+   Impact: Eliminates redundant compilation, making name normalization faster. */
+const NORM_RE = /[^a-z0-9]/g;
 /* ══════════════════════════════════════════════
    DATA
 ══════════════════════════════════════════════ */
@@ -1204,7 +1209,7 @@ function nextId() { return _nextId++; }
 /* Add incoming places, deduplicate against existing ones.
    Returns { added[], skipped[] } */
 function addPlaces(incoming) {
-  const norm = n => n.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const norm = n => n.toLowerCase().replace(NORM_RE, '');
   const existing = new Set(PLACES.map(p => norm(p.name)));
   const added = [], skipped = [];
   incoming.forEach(p => {
@@ -1655,12 +1660,12 @@ function parsePastedList(text) {
        the duplicate-name line that ChatGPT format produces */
     let address = '';
     let j = i + 1;
-    const normName = name.toLowerCase().replace(/[^a-z0-9]/g, '');
+    const normName = name.toLowerCase().replace(NORM_RE, '');
     while (j < lines.length && j <= i + 6) {
       const next = lines[j];
       if (isAddress(next)) { address = cleanAddress(next); j++; break; }
       const nextClean = cleanPlaceName(next);
-      const normNext = nextClean.toLowerCase().replace(/[^a-z0-9]/g, '');
+      const normNext = nextClean.toLowerCase().replace(NORM_RE, '');
       /* Treat as same place if one normalized name is a prefix of the other
          (handles "Felix Roasting Co." vs "Felix Roasting Co, Hotel Hugo Soho") */
       const isVariant = nextClean === name ||
@@ -1679,7 +1684,7 @@ function parsePastedList(text) {
 /* Groups same-name entries for disambiguation.
    Returns { unambiguous: Place[], ambiguous: { name, candidates[] }[] } */
 function groupForDisambig(rawEntries) {
-  const norm = n => n.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const norm = n => n.toLowerCase().replace(NORM_RE, '');
   const byName = new Map();
   rawEntries.forEach(e => {
     const key = norm(e.name);
@@ -1817,7 +1822,7 @@ function initImport() {
     }
 
     /* Filter out names already in PLACES */
-    const norm = n => n.toLowerCase().replace(/[^a-z0-9]/g, '');
+    const norm = n => n.toLowerCase().replace(NORM_RE, '');
     const existingNames = new Set(PLACES.map(p => norm(p.name)));
     const newRaw = raw.filter(e => !existingNames.has(norm(e.name)));
     const dupCount = raw.length - newRaw.length;
@@ -1952,7 +1957,7 @@ function nearbyCount(coll, radius) {
 }
 
 function isSavedPlace(name) {
-  const norm = n => n.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const norm = n => n.toLowerCase().replace(NORM_RE, '');
   return PLACES.some(p => norm(p.name) === norm(name));
 }
 
