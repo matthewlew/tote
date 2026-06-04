@@ -17,3 +17,6 @@
 ## 2026-03-17 - Actionable Empty States
 **Learning:** Empty list states (like the "Nothing in this category" view) without direct call-to-actions create dead-ends for the user. When users are told what they *could* do (e.g., "Add places from your Google Maps list"), forcing them to manually discover how to do so (by hunting for the Import tab) adds friction to the onboarding flow.
 **Action:** Always provide an explicit, actionable Call-To-Action (CTA) button directly within empty state containers to route users smoothly to the solution, using existing UI components like `.bt-add`.
+## 2026-06-04 - Escape Key and Focus Hierarchy
+**Learning:** Managing deep navigation history via a single `lastFocus` variable is error-prone when users escape backward across multiple UI layers; arrays are better. Also, it's necessary to capture the focus origin properly to maintain state when mouse users trigger close operations rather than only via keyboards.
+**Action:** Always structure a stack for navigation to gracefully pop references. Add Escape listeners dynamically, and explicitly exclude `document.body` or `INPUT` targets to prevent intercept issues.
