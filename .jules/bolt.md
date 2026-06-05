@@ -11,3 +11,7 @@
 ## 2026-03-15 - RegExp Precompilation
 **Learning:** Re-instantiating the same regular expression literal inside a `.forEach` render loop adds a measurable overhead to execution time because the regex engine compiles it repeatedly.
 **Action:** When working with vanilla JS, extract constant regex patterns and assign them to a variable outside the render loop or function to avoid redundant compilations.
+
+## 2026-06-05 - DocumentFragment for DOM Performance
+**Learning:** In a vanilla JS architecture, dynamically appending hundreds of DOM elements directly to the live document in loops (like list renders) causes expensive O(N) reflows and layout thrashing, severely degrading rendering performance.
+**Action:** Always utilize a `DocumentFragment` to batch DOM appends. Build the complete sub-tree within the fragment inside the loop, and append the fragment to the active DOM exactly once afterward. This reduces browser repaints and reflows from O(N) to O(1), drastically improving rendering efficiency.
