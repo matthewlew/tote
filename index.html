@@ -1001,7 +1001,7 @@
   <div class="nbhd-hd">
     <div class="nbhd-hd-top">
       <span class="nbhd-hd-title">Neighborhoods</span>
-      <button class="back-btn" id="btnNbhdBack">← Back</button>
+      <button class="back-btn" id="btnNbhdBack">← Back <span class="shortcut">esc</span></button>
     </div>
     <div class="nbhd-hd-sub">Select your area — places sorted by walking distance</div>
   </div>
@@ -1244,6 +1244,7 @@ const st = {
   locSub:   'Manhattan, NY',
   refLat:   40.7150,
   refLng:  -73.9861,
+  focusHistory: [],
 };
 
 /* ══════════════════════════════════════════════
@@ -1286,6 +1287,7 @@ function requestGeo() {
   if (!navigator.geolocation) { showScreen('s-location'); return; }
   navigator.geolocation.getCurrentPosition(
     pos => {
+      st.focusHistory = [];
       st.refLat   = pos.coords.latitude;
       st.refLng   = pos.coords.longitude;
       st.locMode  = 'gps';
@@ -1301,6 +1303,7 @@ function requestGeo() {
 }
 
 function simulateGPS() {
+  st.focusHistory = [];
   st.locMode  = 'gps';
   st.locLabel = 'Your Location';
   st.locSub   = 'GPS · live';
@@ -1350,6 +1353,7 @@ function renderNeighborhoods() {
 }
 
 function selectNeighborhood(nbhd) {
+  st.focusHistory = [];
   st.refLat   = nbhd.lat;
   st.refLng   = nbhd.lng;
   st.locMode  = 'neighborhood';
@@ -2000,6 +2004,7 @@ function renderExploreIndex() {
 }
 
 function openCollection(coll) {
+  if (document.activeElement && document.activeElement !== document.body) st.focusHistory.push(document.activeElement);
   document.getElementById('exploreIndex').hidden  = true;
   document.getElementById('exploreDetail').hidden = false;
   renderCollectionDetail(coll);
@@ -2008,6 +2013,8 @@ function openCollection(coll) {
 function closeCollection() {
   document.getElementById('exploreDetail').hidden = true;
   document.getElementById('exploreIndex').hidden  = false;
+  const lastFocus = st.focusHistory.pop();
+  if (lastFocus) lastFocus.focus({ preventScroll: true });
 }
 
 function renderCollectionDetail(coll) {
@@ -2023,7 +2030,7 @@ function renderCollectionDetail(coll) {
 
   detailEl.innerHTML = `
     <div class="coll-detail-hd">
-      <button class="coll-detail-back" id="btnCollBack">← Back</button>
+      <button class="coll-detail-back" id="btnCollBack">← Back <span class="shortcut">esc</span></button>
       <div class="coll-detail-info">
         <div class="coll-detail-source">${coll.source}</div>
         <div class="coll-detail-title">${coll.title}</div>
@@ -2156,13 +2163,19 @@ function bindEvents() {
 
   document.getElementById('btnEnableLoc').addEventListener('click', simulateGPS);
   document.getElementById('btnBrowseNbhd').addEventListener('click', () => {
+    if (document.activeElement && document.activeElement !== document.body) st.focusHistory.push(document.activeElement);
     renderNeighborhoods();
     showScreen('s-nbhd');
   });
 
-  document.getElementById('btnNbhdBack').addEventListener('click', () => showScreen('s-location'));
+  document.getElementById('btnNbhdBack').addEventListener('click', () => {
+    showScreen(st.locMode ? 's-app' : 's-location');
+    const lastFocus = st.focusHistory.pop();
+    if (lastFocus) lastFocus.focus({ preventScroll: true });
+  });
 
   document.getElementById('btnChangeLoc').addEventListener('click', () => {
+    if (document.activeElement && document.activeElement !== document.body) st.focusHistory.push(document.activeElement);
     renderNeighborhoods();
     showScreen('s-nbhd');
   });
@@ -2191,6 +2204,22 @@ function bindEvents() {
   document.addEventListener('keydown', e => {
     /* Ignore if focused on input/textarea */
     if (['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+
+    /* Escape key handling */
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      if (!document.getElementById('s-nbhd').hidden) {
+        document.getElementById('btnNbhdBack').click();
+      } else if (!document.getElementById('exploreDetail').hidden) {
+        closeCollection();
+      } else if (st.openId !== null) {
+        const li = document.querySelector(`.place[data-pid="${st.openId}"]`);
+        const openedRow = li ? li.querySelector('.p-row') : null;
+        toggleItem(st.openId);
+        if (openedRow) openedRow.focus({ preventScroll: true });
+      }
+      return;
+    }
 
     /* Location shortcut */
     if (e.key === 'l' || e.key === 'L') {
