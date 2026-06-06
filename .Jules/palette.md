@@ -17,3 +17,7 @@
 ## 2026-03-17 - Actionable Empty States
 **Learning:** Empty list states (like the "Nothing in this category" view) without direct call-to-actions create dead-ends for the user. When users are told what they *could* do (e.g., "Add places from your Google Maps list"), forcing them to manually discover how to do so (by hunting for the Import tab) adds friction to the onboarding flow.
 **Action:** Always provide an explicit, actionable Call-To-Action (CTA) button directly within empty state containers to route users smoothly to the solution, using existing UI components like `.bt-add`.
+
+## 2026-03-18 - Overlays and Focus Management
+**Learning:** Managing focus when transitioning between main views and overlay views (like the neighborhood picker or collection details) is critical. A single `lastFocus` variable fails when users escape backward through multiple layers.
+**Action:** Use an array stack (e.g., `st.focusHistory`) to manage focus references. Push `document.activeElement` before opening an overlay and pop it within the centralized close function. Also explicitly exclude transient states like `s-loading` from navigation history (`st.screenHistory`). Implement explicit 'Escape' key handling to consistently dismiss overlays, returning keyboard focus to the originating trigger element.
