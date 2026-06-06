@@ -1,17 +1,30 @@
-1. Add Brooklyn neighborhoods to the app
-   - I need to find all Brooklyn neighborhoods and create JSON files for each of them with some placeholder data or real data. Let's create a script to generate JSON files for Brooklyn neighborhoods.
-   - Update `categories` array in `index.html` to include all these new Brooklyn neighborhood categories.
+1. **Optimize DOM updates in `renderList` by using `DocumentFragment`:**
+   - Modify the `renderList` function in `index.html`.
+   - Instead of appending each `li` directly to the active `listEl` within the `forEach` loop, create a `document.createDocumentFragment()`.
+   - Append each newly created `li` element to the `DocumentFragment` inside the loop.
+   - Finally, append the entire `DocumentFragment` to the `listEl` outside the loop.
+   - This prevents expensive layout thrashing and reflows by updating the DOM in a single operation.
+   - Include inline documentation (a comment) inside `renderList` explaining the "Bolt Optimization" as required by the Boundaries/Journal.
 
-2. Add geolocation feature
-   - Add a "Locate Me" button to the UI, maybe near the category navigation or in a separate location control area.
-   - Implement the geolocation logic using the browser's Geolocation API (`navigator.geolocation.getCurrentPosition`).
-   - Define a list of coordinates (latitude, longitude) for each Brooklyn neighborhood.
-   - When the user clicks "Locate Me", get their coordinates and find the closest Brooklyn neighborhood using the Haversine formula or a simple distance calculation.
-   - If the user is outside NYC (we can define a bounding box or maximum distance from NYC center), show a message saying "Only for NYC neighborhoods".
-   - If the user is within NYC, switch to the closest neighborhood category.
-   - Also allow users to "put in a neighborhood" (perhaps a simple search or dropdown if the list gets too long).
+2. **Verify the optimization:**
+   - Use `git diff index.html` to confirm the code matches exactly.
 
-3. Pre commit steps
-   - Run `pre_commit_instructions` and follow the required checks.
+3. **Run the full test suite:**
+   - Execute the validation commands to ensure everything is functional and no errors were introduced:
+     - `node test.js`
+     - `python3 test_bg.py`
+     - `python3 test_empty_state.py`
+     - `python3 verify.py`
+     - `python3 verify_expand.py`
+     - `python3 verify_keypress.py`
+     - `python3 verify_mobile.py`
+   - Make sure to manage the local server effectively (start before tests, close when done).
 
-4. Submit the changes.
+4. **Complete pre-commit steps to ensure proper testing, verification, review, and reflection are done.**
+   - Run `pre_commit_instructions` tool and complete everything.
+
+5. **Submit the PR:**
+   - Create a Pull Request formatted according to Bolt's persona instructions.
+   - Title: `⚡ Bolt: [performance improvement]`
+   - Branch: `bolt-dom-batching`
+   - Description must contain a single-sentence inline string matching `💡 What: ... 🎯 Why: ... 📊 Impact: ... 🔬 Measurement: ...`
