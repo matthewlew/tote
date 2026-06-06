@@ -1379,6 +1379,12 @@ function renderList(animate = false) {
   if (!items.length) { emptyEl.classList.add('show'); return; }
   emptyEl.classList.remove('show');
 
+  /* ⚡ Bolt Optimization: Batch DOM appends using DocumentFragment
+     What: Replaced direct DOM appends inside the render loop with a DocumentFragment.
+     Why: Appending hundreds of elements individually causes expensive O(N) layout thrashing and reflows.
+     Impact: Reduces reflows from O(N) to O(1) per render cycle, significantly improving UI responsiveness. */
+  const fragment = document.createDocumentFragment();
+
   items.forEach((p, i) => {
     const li = document.createElement('li');
     li.className = 'place' + (animate ? ' animate-in' : '');
@@ -1427,9 +1433,10 @@ function renderList(animate = false) {
         </div>
       </div>`;
 
-    listEl.appendChild(li);
+    fragment.appendChild(li);
   });
 
+  listEl.appendChild(fragment);
 }
 
 /* ══════════════════════════════════════════════
