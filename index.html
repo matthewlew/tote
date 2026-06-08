@@ -1172,6 +1172,18 @@
 /* ══════════════════════════════════════════════
    DATA
 ══════════════════════════════════════════════ */
+/* ⚡ Bolt Optimization: Precompiled Regular Expressions
+   What: Extracted frequently used inline RegExp literals into top-level constants.
+   Why: Instantiating literal RegExps inside tight loops (like .map, .forEach, or parse logic) causes the JS engine to repeatedly compile and allocate new RegExp objects.
+   Impact: Reduces memory pressure and CPU cycles during list rendering and string normalization. */
+const RE_NON_ALPHANUM = /[^a-z0-9]/g;
+const RE_SPACE_URL = /%20/g;
+const RE_PLUS_URL = /\+/g;
+const RE_UNICODE_BOM = /[\uFFFD\uFFFC\uFFFE\uFEFF]/g;
+const RE_NUMBERED_LIST = /^\d+[.)]\s*/;
+const RE_BULLETED_LIST = /^[-•*]\s*/;
+const RE_INLINE_META = /\s*·.*$/;
+const RE_WHITESPACE = /\s+/g;
 const DEFAULT_PLACES = [
   { id:1,  name:"Cafe Integral",       cat:"Coffee",  tag:"Single-origin espresso from Nicaragua", lat:40.7200, lng:-73.9942, desc:"Family-owned roaster. The cortado is their calling card — they rotate seasonally. Small space with focused energy. Cash appreciated.", q:"Cafe+Integral+149+Elizabeth+St+New+York+NY" },
   { id:2,  name:"Scarr's Pizza",       cat:"Food",    tag:"Organic flour, old-school slice",        lat:40.7173, lng:-73.9895, desc:"Fresh mozzarella, organic flour, a plain slice that tastes exactly like pizza should. Counter seating is the move. Expect a weekend line.", q:"Scarr%27s+Pizza+22+Orchard+St+New+York+NY" },
@@ -1204,7 +1216,7 @@ function nextId() { return _nextId++; }
 /* Add incoming places, deduplicate against existing ones.
    Returns { added[], skipped[] } */
 function addPlaces(incoming) {
-  const norm = n => n.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const norm = n => n.toLowerCase().replace(RE_NON_ALPHANUM, '');
   const existing = new Set(PLACES.map(p => norm(p.name)));
   const added = [], skipped = [];
   incoming.forEach(p => {
@@ -1517,7 +1529,7 @@ function makePlace(name, opts = {}) {
     lat:  opts.lat  != null ? opts.lat : st.refLat,
     lng:  opts.lng  != null ? opts.lng : st.refLng,
     desc: opts.desc || opts.address || '',
-    q:      opts.q      || encodeURIComponent(name + (opts.address ? ' ' + opts.address : '')).replace(/%20/g, '+'),
+    q:      opts.q      || encodeURIComponent(name + (opts.address ? ' ' + opts.address : '')).replace(RE_SPACE_URL, '+'),
     source: opts.source || '',
   };
 }
@@ -1625,11 +1637,11 @@ function cleanAddress(addr) {
 
 function cleanPlaceName(raw) {
   return raw
-    .replace(/[\uFFFD\uFFFC\uFFFE\uFEFF]/g, '') /* strip Unicode replacement/BOM chars */
-    .replace(/^\d+[.)]\s*/, '')                  /* numbered list: "1. Place" */
-    .replace(/^[-•*]\s*/, '')                    /* bulleted */
-    .replace(/\s*·.*$/, '')                      /* inline meta after · */
-    .replace(/\s+/g, ' ')
+    .replace(RE_UNICODE_BOM, '') /* strip Unicode replacement/BOM chars */
+    .replace(RE_NUMBERED_LIST, '')                  /* numbered list: "1. Place" */
+    .replace(RE_BULLETED_LIST, '')                    /* bulleted */
+    .replace(RE_INLINE_META, '')                      /* inline meta after · */
+    .replace(RE_WHITESPACE, ' ')
     .trim();
 }
 
@@ -1655,12 +1667,12 @@ function parsePastedList(text) {
        the duplicate-name line that ChatGPT format produces */
     let address = '';
     let j = i + 1;
-    const normName = name.toLowerCase().replace(/[^a-z0-9]/g, '');
+    const normName = name.toLowerCase().replace(RE_NON_ALPHANUM, '');
     while (j < lines.length && j <= i + 6) {
       const next = lines[j];
       if (isAddress(next)) { address = cleanAddress(next); j++; break; }
       const nextClean = cleanPlaceName(next);
-      const normNext = nextClean.toLowerCase().replace(/[^a-z0-9]/g, '');
+      const normNext = nextClean.toLowerCase().replace(RE_NON_ALPHANUM, '');
       /* Treat as same place if one normalized name is a prefix of the other
          (handles "Felix Roasting Co." vs "Felix Roasting Co, Hotel Hugo Soho") */
       const isVariant = nextClean === name ||
@@ -1679,7 +1691,7 @@ function parsePastedList(text) {
 /* Groups same-name entries for disambiguation.
    Returns { unambiguous: Place[], ambiguous: { name, candidates[] }[] } */
 function groupForDisambig(rawEntries) {
-  const norm = n => n.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const norm = n => n.toLowerCase().replace(RE_NON_ALPHANUM, '');
   const byName = new Map();
   rawEntries.forEach(e => {
     const key = norm(e.name);
@@ -1817,7 +1829,7 @@ function initImport() {
     }
 
     /* Filter out names already in PLACES */
-    const norm = n => n.toLowerCase().replace(/[^a-z0-9]/g, '');
+    const norm = n => n.toLowerCase().replace(RE_NON_ALPHANUM, '');
     const existingNames = new Set(PLACES.map(p => norm(p.name)));
     const newRaw = raw.filter(e => !existingNames.has(norm(e.name)));
     const dupCount = raw.length - newRaw.length;
@@ -1852,7 +1864,7 @@ function initImport() {
             <input type="checkbox" data-group="${group.name}" data-ci="${ci}" />
             <div>
               <div class="disambig-option-name">${cand.name}</div>
-              <div class="disambig-option-addr">${cand.desc || decodeURIComponent(cand.q.replace(/\+/g, ' ')) || 'No address'}</div>
+              <div class="disambig-option-addr">${cand.desc || decodeURIComponent(cand.q.replace(RE_PLUS_URL, ' ')) || 'No address'}</div>
             </div>`;
           opt.querySelector('input').addEventListener('change', () => {
             opt.classList.toggle('selected', opt.querySelector('input').checked);
@@ -1952,7 +1964,7 @@ function nearbyCount(coll, radius) {
 }
 
 function isSavedPlace(name) {
-  const norm = n => n.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const norm = n => n.toLowerCase().replace(RE_NON_ALPHANUM, '');
   return PLACES.some(p => norm(p.name) === norm(name));
 }
 
@@ -2051,7 +2063,7 @@ function renderCollectionDetail(coll) {
         lat:    p.lat,
         lng:    p.lng,
         desc:   p.desc || '',
-        q:      p.q || encodeURIComponent(p.name + ' ' + (p.address || '')).replace(/%20/g, '+'),
+        q:      p.q || encodeURIComponent(p.name + ' ' + (p.address || '')).replace(RE_SPACE_URL, '+'),
         source: coll.source,
       }));
     if (!toSave.length) return;
@@ -2095,7 +2107,7 @@ function renderCollectionDetail(coll) {
           lat:    p.lat,
           lng:    p.lng,
           desc:   p.desc || '',
-          q:      p.q || encodeURIComponent(p.name + ' ' + (p.address || '')).replace(/%20/g, '+'),
+          q:      p.q || encodeURIComponent(p.name + ' ' + (p.address || '')).replace(RE_SPACE_URL, '+'),
           source: coll.source,
         }]);
         renderList(false);
