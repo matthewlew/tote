@@ -252,7 +252,7 @@
       text-align: left;
       transition: background 70ms;
     }
-    .nbhd-item:hover  { background: var(--surface); }
+    .nbhd-item:hover, .nbhd-item:focus-visible { background: var(--surface); outline: 2px solid var(--primary); }
     .nbhd-item:active { background: var(--raised); }
     .nbhd-item-name {
       font-size: 13px;
@@ -880,12 +880,16 @@
 
     /* Collection place rows */
     .coll-place {
+      cursor: pointer;
+      outline: none;
       display: grid;
       grid-template-columns: 58px 1fr auto;
       align-items: start;
       padding: 9px 20px;
       border-bottom: 1px solid var(--bd-subtle);
     }
+    .coll-place:hover, .coll-place:focus-visible { background: var(--surface); }
+    .coll-place:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
     .coll-place.animate-in { animation: itemIn 150ms ease both; }
     .coll-p-mid { padding-right: 8px; }
     .coll-save-btn {
@@ -2066,6 +2070,7 @@ function renderCollectionDetail(coll) {
     const saved = isSavedPlace(p.name);
     const li = document.createElement('li');
     li.className = 'coll-place animate-in';
+    li.setAttribute('tabindex', '0');
     li.style.animationDelay = (i * 18) + 'ms';
 
     li.innerHTML = `
@@ -2085,6 +2090,14 @@ function renderCollectionDetail(coll) {
               ${saved ? 'disabled' : ''}>
         ${saved ? '✓' : '+ Save'}
       </button>`;
+
+    li.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        const btn = li.querySelector('.coll-save-btn');
+        if (btn && !btn.disabled) btn.click();
+      }
+    });
 
     if (!saved) {
       li.querySelector('.coll-save-btn').addEventListener('click', () => {
@@ -2191,6 +2204,25 @@ function bindEvents() {
   document.addEventListener('keydown', e => {
     /* Ignore if focused on input/textarea */
     if (['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+
+    /* Escape logic for overlays/detail views */
+    if (e.key === 'Escape') {
+      if (st.screen === 's-nbhd') {
+        e.preventDefault();
+        showScreen('s-location');
+        return;
+      }
+      if (st.screen === 's-app' && st.tab === 'explore' && !document.getElementById('exploreDetail').hidden) {
+        e.preventDefault();
+        closeCollection();
+        return;
+      }
+      if (st.screen === 's-app' && st.tab === 'list' && st.openId !== null) {
+        e.preventDefault();
+        toggleItem(st.openId);
+        return;
+      }
+    }
 
     /* Location shortcut */
     if (e.key === 'l' || e.key === 'L') {
