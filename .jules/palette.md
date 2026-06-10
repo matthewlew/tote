@@ -1,0 +1,4 @@
+## 2024-05-14 - Escape Key Support & Focus Management
+**Learning:** In a single-page app with multiple nested overlay states (like full-screen neighborhood pickers, detail views, and expandable list items), managing the "Escape" key purely via global keydown listeners requires a strict hierarchy of evaluation (e.g., top-level overlays before underlying components) to prevent state interception. Additionally, relying on a single variable for `lastFocus` fails when navigating backward through multiple layers; an array-based history stack (e.g., `st.focusHistory`) is essential for reliably returning the user to the correct originating element.
+
+**Action:** When implementing Escape key dismissals in complex UIs, use array-based stacks for managing both visual history and focus history to ensure users correctly retrace their steps through the interface. Provide visual hints (`esc`) on buttons to surface this functionality.
