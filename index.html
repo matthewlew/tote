@@ -1038,12 +1038,12 @@
 
     <div class="hd-filters" id="hdFilters" role="group" aria-label="Filter by category">
       <div class="fil-row" id="filters">
-        <button class="fpill active" data-cat="All">All <span class="shortcut">1</span><span class="fpill-n" id="n-All"></span></button>
-        <button class="fpill" data-cat="Coffee">Coffee <span class="shortcut">2</span><span class="fpill-n" id="n-Coffee"></span></button>
-        <button class="fpill" data-cat="Food">Food <span class="shortcut">3</span><span class="fpill-n" id="n-Food"></span></button>
-        <button class="fpill" data-cat="Bars">Bars <span class="shortcut">4</span><span class="fpill-n" id="n-Bars"></span></button>
-        <button class="fpill" data-cat="Shops">Shops <span class="shortcut">5</span><span class="fpill-n" id="n-Shops"></span></button>
-        <button class="fpill" data-cat="Culture">Culture <span class="shortcut">6</span><span class="fpill-n" id="n-Culture"></span></button>
+        <button class="fpill active" data-cat="All" aria-pressed="true">All <span class="shortcut">1</span><span class="fpill-n" id="n-All"></span></button>
+        <button class="fpill" data-cat="Coffee" aria-pressed="false">Coffee <span class="shortcut">2</span><span class="fpill-n" id="n-Coffee"></span></button>
+        <button class="fpill" data-cat="Food" aria-pressed="false">Food <span class="shortcut">3</span><span class="fpill-n" id="n-Food"></span></button>
+        <button class="fpill" data-cat="Bars" aria-pressed="false">Bars <span class="shortcut">4</span><span class="fpill-n" id="n-Bars"></span></button>
+        <button class="fpill" data-cat="Shops" aria-pressed="false">Shops <span class="shortcut">5</span><span class="fpill-n" id="n-Shops"></span></button>
+        <button class="fpill" data-cat="Culture" aria-pressed="false">Culture <span class="shortcut">6</span><span class="fpill-n" id="n-Culture"></span></button>
       </div>
     </div>
   </header>
@@ -2182,7 +2182,7 @@ function bindEvents() {
     st.openId = null;
     document.querySelectorAll('.fpill').forEach(b => {
       b.classList.toggle('active', b.dataset.cat === st.cat);
-      b.setAttribute('aria-pressed', b.dataset.cat === st.cat);
+      b.setAttribute('aria-pressed', b.dataset.cat === st.cat ? 'true' : 'false');
     });
     renderList(false);
   });
@@ -2224,10 +2224,11 @@ function bindEvents() {
         st.openId = null;
         document.querySelectorAll('.fpill').forEach(b => {
           b.classList.toggle('active', b.dataset.cat === st.cat);
-          b.setAttribute('aria-pressed', b.dataset.cat === st.cat);
+          b.setAttribute('aria-pressed', b.dataset.cat === st.cat ? 'true' : 'false');
         });
         const activePill = document.querySelector(`.fpill[data-cat="${cat}"]`);
         if (activePill) {
+           activePill.focus({ preventScroll: true });
            activePill.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
         }
         renderList(false);
