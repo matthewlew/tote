@@ -1038,12 +1038,12 @@
 
     <div class="hd-filters" id="hdFilters" role="group" aria-label="Filter by category">
       <div class="fil-row" id="filters">
-        <button class="fpill active" data-cat="All">All <span class="shortcut">1</span><span class="fpill-n" id="n-All"></span></button>
-        <button class="fpill" data-cat="Coffee">Coffee <span class="shortcut">2</span><span class="fpill-n" id="n-Coffee"></span></button>
-        <button class="fpill" data-cat="Food">Food <span class="shortcut">3</span><span class="fpill-n" id="n-Food"></span></button>
-        <button class="fpill" data-cat="Bars">Bars <span class="shortcut">4</span><span class="fpill-n" id="n-Bars"></span></button>
-        <button class="fpill" data-cat="Shops">Shops <span class="shortcut">5</span><span class="fpill-n" id="n-Shops"></span></button>
-        <button class="fpill" data-cat="Culture">Culture <span class="shortcut">6</span><span class="fpill-n" id="n-Culture"></span></button>
+        <button class="fpill active" data-cat="All" aria-pressed="true">All <span class="shortcut">1</span><span class="fpill-n" id="n-All"></span></button>
+        <button class="fpill" data-cat="Coffee" aria-pressed="false">Coffee <span class="shortcut">2</span><span class="fpill-n" id="n-Coffee"></span></button>
+        <button class="fpill" data-cat="Food" aria-pressed="false">Food <span class="shortcut">3</span><span class="fpill-n" id="n-Food"></span></button>
+        <button class="fpill" data-cat="Bars" aria-pressed="false">Bars <span class="shortcut">4</span><span class="fpill-n" id="n-Bars"></span></button>
+        <button class="fpill" data-cat="Shops" aria-pressed="false">Shops <span class="shortcut">5</span><span class="fpill-n" id="n-Shops"></span></button>
+        <button class="fpill" data-cat="Culture" aria-pressed="false">Culture <span class="shortcut">6</span><span class="fpill-n" id="n-Culture"></span></button>
       </div>
     </div>
   </header>
@@ -1481,7 +1481,7 @@ function setTab(tab) {
   const isExplore = tab === 'explore';
   document.querySelectorAll('.tab-btn').forEach(b => {
     b.classList.toggle('active', b.dataset.tab === tab);
-    b.setAttribute('aria-selected', b.dataset.tab === tab);
+    b.setAttribute('aria-selected', b.dataset.tab === tab ? 'true' : 'false');
   });
   document.getElementById('vList').hidden    = !isList;
   document.getElementById('vImport').hidden  = tab !== 'import';
@@ -2067,6 +2067,9 @@ function renderCollectionDetail(coll) {
     const li = document.createElement('li');
     li.className = 'coll-place animate-in';
     li.style.animationDelay = (i * 18) + 'ms';
+    li.setAttribute('tabindex', '0');
+    li.setAttribute('role', 'group'); // using group since it has an interactive child button
+    li.setAttribute('aria-label', p.name);
 
     li.innerHTML = `
       <div class="p-dist" aria-label="${p.dist.toFixed(1)} miles away">
@@ -2154,6 +2157,26 @@ function bindEvents() {
     });
   }
 
+
+  const collPlaceListEl = document.getElementById('collPlaceList');
+  // We can't attach it directly here because collPlaceList is dynamic inside vExplore... wait, no, collPlaceList is rendered inside exploreDetail dynamically.
+  // It's created using document.getElementById('exploreDetail').innerHTML = ` ... <ul id="collPlaceList"> ... `;
+  // So we must attach event delegation at a higher level, like exploreDetail.
+
+  const exploreDetail = document.getElementById('exploreDetail');
+  if (exploreDetail) {
+    exploreDetail.addEventListener('keydown', e => {
+      const place = e.target.closest('.coll-place');
+      if (place && (e.key === 'Enter' || e.key === ' ')) {
+        e.preventDefault();
+        const btn = place.querySelector('.coll-save-btn');
+        if (btn && !btn.disabled) {
+          btn.click();
+        }
+      }
+    });
+  }
+
   document.getElementById('btnEnableLoc').addEventListener('click', simulateGPS);
   document.getElementById('btnBrowseNbhd').addEventListener('click', () => {
     renderNeighborhoods();
@@ -2182,7 +2205,7 @@ function bindEvents() {
     st.openId = null;
     document.querySelectorAll('.fpill').forEach(b => {
       b.classList.toggle('active', b.dataset.cat === st.cat);
-      b.setAttribute('aria-pressed', b.dataset.cat === st.cat);
+      b.setAttribute('aria-pressed', b.dataset.cat === st.cat ? 'true' : 'false');
     });
     renderList(false);
   });
@@ -2224,7 +2247,7 @@ function bindEvents() {
         st.openId = null;
         document.querySelectorAll('.fpill').forEach(b => {
           b.classList.toggle('active', b.dataset.cat === st.cat);
-          b.setAttribute('aria-pressed', b.dataset.cat === st.cat);
+          b.setAttribute('aria-pressed', b.dataset.cat === st.cat ? 'true' : 'false');
         });
         const activePill = document.querySelector(`.fpill[data-cat="${cat}"]`);
         if (activePill) {
