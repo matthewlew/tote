@@ -11,3 +11,7 @@
 ## 2026-03-15 - RegExp Precompilation
 **Learning:** Re-instantiating the same regular expression literal inside a `.forEach` render loop adds a measurable overhead to execution time because the regex engine compiles it repeatedly.
 **Action:** When working with vanilla JS, extract constant regex patterns and assign them to a variable outside the render loop or function to avoid redundant compilations.
+
+## 2026-03-16 - RegExp Precompilation Micro-optimization
+**Learning:** Extracting inline regular expression literals (like `/[^a-z0-9]/g`) into global constants is a micro-optimization. Modern JavaScript engines like V8 natively compile these patterns once under the hood, meaning extraction provides virtually zero measurable impact on performance.
+**Action:** Avoid extracting inline regular expressions to outer scopes purely for performance reasons, as it clutters the code without providing real benefits.
