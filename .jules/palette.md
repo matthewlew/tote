@@ -1,0 +1,3 @@
+## 2024-05-18 - Accessibility improvements in vanilla HTML app
+**Learning:** Smooth scrolling keyboard navigation interrupts reading unless we explicitly call `.focus({ preventScroll: true })` first before calling `scrollIntoView({ behavior: 'smooth' })`. When adding ARIA states (like `aria-pressed`), boolean attribute toggles in JavaScript should be explicitly cast to strings (`? 'true' : 'false'`) for consistency, though `setAttribute` often handles it.
+**Action:** When auditing custom list UI, explicitly check focus and scrolling combinations, and cast booleans correctly in JS event handlers.
