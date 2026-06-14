@@ -2190,7 +2190,51 @@ function bindEvents() {
   /* Keyboard Shortcuts */
   document.addEventListener('keydown', e => {
     /* Ignore if focused on input/textarea */
-    if (['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+    if (['INPUT', 'TEXTAREA'].includes(e.target.tagName)) {
+      if (e.key === 'Escape') {
+        e.target.blur();
+        e.preventDefault();
+      }
+      return;
+    }
+
+
+    /* Escape: close open item, or return to list tab, or go back */
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      if (st.openId !== null) {
+        toggleItem(st.openId);
+        return;
+      }
+      if (st.screen === 's-app' && st.tab === 'explore' && !document.getElementById('exploreDetail').hidden) {
+        closeCollection();
+        return;
+      }
+      if (st.screen === 's-app' && st.tab !== 'list') {
+        setTab('list');
+        return;
+      }
+      if (st.screen === 's-nbhd') {
+        showScreen('s-location');
+        return;
+      }
+      return;
+    }
+
+    /* Slash: jump to Import */
+    if (e.key === '/' && st.screen === 's-app') {
+      e.preventDefault();
+      setTab('import');
+      setTimeout(() => {
+        const activeMode = document.querySelector('.import-mode-btn.active').dataset.mode;
+        if (activeMode === 'link') {
+            document.getElementById('importInput').focus({ preventScroll: true });
+        } else {
+            document.getElementById('importPasteArea').focus({ preventScroll: true });
+        }
+      }, 50);
+      return;
+    }
 
     /* Location shortcut */
     if (e.key === 'l' || e.key === 'L') {
