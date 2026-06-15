@@ -1069,9 +1069,9 @@
       <div class="import-subtitle">Add places from a Google Maps list link, or paste a text list.</div>
 
       <!-- Mode tabs -->
-      <div class="import-mode-tabs">
-        <button class="import-mode-btn active" data-mode="link">Link</button>
-        <button class="import-mode-btn" data-mode="paste">Paste</button>
+      <div class="import-mode-tabs" role="tablist">
+        <button class="import-mode-btn active" data-mode="link" role="tab" aria-selected="true">Link</button>
+        <button class="import-mode-btn" data-mode="paste" role="tab" aria-selected="false">Paste</button>
       </div>
 
       <!-- ── Link mode ── -->
@@ -1724,8 +1724,12 @@ function initImport() {
   /* ── Mode tabs ── */
   document.querySelectorAll('.import-mode-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('.import-mode-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.import-mode-btn').forEach(b => {
+        b.classList.remove('active');
+        b.setAttribute('aria-selected', 'false');
+      });
       btn.classList.add('active');
+      btn.setAttribute('aria-selected', 'true');
       const mode = btn.dataset.mode;
       document.getElementById('importModeLink').hidden  = mode !== 'link';
       document.getElementById('importModePaste').hidden = mode !== 'paste';
