@@ -1238,6 +1238,7 @@ const st = {
   screen:   'loading',
   tab:      'list',
   cat:      'All',
+  screenHistory: [],
   openId:   null,
   locMode:  null,
   locLabel: 'Lower East Side',
@@ -1271,7 +1272,10 @@ function filteredPlaces() {
 
 function mapsUrl(q) { return 'https://www.google.com/maps/search/?api=1&query=' + q; }
 
-function showScreen(id) {
+function showScreen(id, skipHistory = false) {
+  if (!skipHistory && st.screen && st.screen !== 's-loading' && st.screen !== id) {
+    st.screenHistory.push(st.screen);
+  }
   ['s-loading','s-location','s-nbhd','s-app'].forEach(s => {
     const el = document.getElementById(s);
     if (el) el.hidden = (s !== id);
@@ -1301,6 +1305,7 @@ function requestGeo() {
 }
 
 function simulateGPS() {
+  st.screenHistory = [];
   st.locMode  = 'gps';
   st.locLabel = 'Your Location';
   st.locSub   = 'GPS · live';
@@ -2156,6 +2161,7 @@ function bindEvents() {
 
   document.getElementById('btnEnableLoc').addEventListener('click', simulateGPS);
   document.getElementById('btnBrowseNbhd').addEventListener('click', () => {
+    st.screenHistory = [];
     renderNeighborhoods();
     showScreen('s-nbhd');
   });
@@ -2189,8 +2195,22 @@ function bindEvents() {
 
   /* Keyboard Shortcuts */
   document.addEventListener('keydown', e => {
-    /* Ignore if focused on input/textarea */
-    if (['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+    /* Input/textarea escape */
+    if (['INPUT', 'TEXTAREA'].includes(e.target.tagName)) {
+      if (e.key === 'Escape') {
+        e.target.blur();
+      }
+      return;
+    }
+
+    /* Global Escape */
+    if (e.key === 'Escape') {
+      if (st.screenHistory.length > 0) {
+        const prev = st.screenHistory.pop();
+        showScreen(prev, true);
+      }
+      return;
+    }
 
     /* Location shortcut */
     if (e.key === 'l' || e.key === 'L') {
@@ -2228,6 +2248,7 @@ function bindEvents() {
         });
         const activePill = document.querySelector(`.fpill[data-cat="${cat}"]`);
         if (activePill) {
+           activePill.focus({ preventScroll: true });
            activePill.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
         }
         renderList(false);
@@ -2254,7 +2275,7 @@ function bindEvents() {
 
       const nextEl = focusable[idx];
       if (nextEl) {
-        nextEl.focus();
+        nextEl.focus({ preventScroll: true });
         nextEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
     } else if (st.screen === 's-app' && st.tab === 'explore' && !document.getElementById('exploreIndex').hidden && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
@@ -2275,7 +2296,7 @@ function bindEvents() {
 
        const nextEl = focusable[idx];
        if (nextEl) {
-         nextEl.focus();
+         nextEl.focus({ preventScroll: true });
          nextEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
        }
     } else if (st.screen === 's-nbhd' && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
@@ -2296,7 +2317,7 @@ function bindEvents() {
 
        const nextEl = focusable[idx];
        if (nextEl) {
-         nextEl.focus();
+         nextEl.focus({ preventScroll: true });
          nextEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
        }
     }
