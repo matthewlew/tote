@@ -1069,13 +1069,13 @@
       <div class="import-subtitle">Add places from a Google Maps list link, or paste a text list.</div>
 
       <!-- Mode tabs -->
-      <div class="import-mode-tabs">
-        <button class="import-mode-btn active" data-mode="link">Link</button>
-        <button class="import-mode-btn" data-mode="paste">Paste</button>
+      <div class="import-mode-tabs" role="tablist" aria-label="Import modes">
+        <button class="import-mode-btn active" data-mode="link" role="tab" aria-selected="true" aria-controls="importModeLink" id="tab-link">Link</button>
+        <button class="import-mode-btn" data-mode="paste" role="tab" aria-selected="false" aria-controls="importModePaste" id="tab-paste">Paste</button>
       </div>
 
       <!-- ── Link mode ── -->
-      <div id="importModeLink" class="import-mode-section">
+      <div id="importModeLink" class="import-mode-section" role="tabpanel" aria-labelledby="tab-link">
         <div class="import-field">
           <input class="import-input" id="importInput" type="url" inputmode="url"
             autocomplete="off" autocorrect="off" spellcheck="false"
@@ -1113,7 +1113,7 @@
       </div>
 
       <!-- ── Paste mode ── -->
-      <div id="importModePaste" class="import-mode-section" hidden>
+      <div id="importModePaste" class="import-mode-section" hidden role="tabpanel" aria-labelledby="tab-paste">
         <div class="import-field import-field-area">
           <textarea class="import-textarea" id="importPasteArea"
             placeholder="Paste your list here — one place per line, or copied directly from Google Maps…"></textarea>
@@ -1722,13 +1722,33 @@ function groupForDisambig(rawEntries) {
 ══════════════════════════════════════════════ */
 function initImport() {
   /* ── Mode tabs ── */
-  document.querySelectorAll('.import-mode-btn').forEach(btn => {
+  const importTabs = document.querySelectorAll('.import-mode-btn');
+  importTabs.forEach((btn, index) => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('.import-mode-btn').forEach(b => b.classList.remove('active'));
+      importTabs.forEach(b => {
+        b.classList.remove('active');
+        b.setAttribute('aria-selected', 'false');
+      });
       btn.classList.add('active');
+      btn.setAttribute('aria-selected', 'true');
       const mode = btn.dataset.mode;
       document.getElementById('importModeLink').hidden  = mode !== 'link';
       document.getElementById('importModePaste').hidden = mode !== 'paste';
+    });
+
+    btn.addEventListener('keydown', (e) => {
+      let newIndex = index;
+      if (e.key === 'ArrowRight') {
+        newIndex = (index + 1) % importTabs.length;
+        e.preventDefault();
+      } else if (e.key === 'ArrowLeft') {
+        newIndex = (index - 1 + importTabs.length) % importTabs.length;
+        e.preventDefault();
+      }
+      if (newIndex !== index) {
+        importTabs[newIndex].focus();
+        importTabs[newIndex].click();
+      }
     });
   });
 
