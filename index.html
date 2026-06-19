@@ -2189,8 +2189,11 @@ function bindEvents() {
 
   /* Keyboard Shortcuts */
   document.addEventListener('keydown', e => {
-    /* Ignore if focused on input/textarea */
-    if (['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+    /* Ignore if focused on input/textarea, but allow Escape to blur */
+    if (['INPUT', 'TEXTAREA'].includes(e.target.tagName)) {
+      if (e.key === 'Escape') e.target.blur();
+      return;
+    }
 
     /* Location shortcut */
     if (e.key === 'l' || e.key === 'L') {
