@@ -2062,10 +2062,22 @@ function renderCollectionDetail(coll) {
   });
 
   const listEl = document.getElementById('collPlaceList');
+  listEl.addEventListener('keydown', e => {
+    const row = e.target.closest('.coll-place');
+    if (row && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault();
+      const btn = row.querySelector('.coll-save-btn');
+      if (btn && !btn.disabled) btn.click();
+    }
+  });
+
   sorted.forEach((p, i) => {
     const saved = isSavedPlace(p.name);
     const li = document.createElement('li');
     li.className = 'coll-place animate-in';
+    li.setAttribute('role', 'group');
+    li.setAttribute('tabindex', '0');
+    li.setAttribute('aria-label', p.name);
     li.style.animationDelay = (i * 18) + 'ms';
 
     li.innerHTML = `
@@ -2189,6 +2201,12 @@ function bindEvents() {
 
   /* Keyboard Shortcuts */
   document.addEventListener('keydown', e => {
+    /* Escape to blur input/textarea */
+    if (e.key === 'Escape' && ['INPUT', 'TEXTAREA'].includes(e.target.tagName)) {
+      e.target.blur();
+      return;
+    }
+
     /* Ignore if focused on input/textarea */
     if (['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
 
@@ -2254,7 +2272,7 @@ function bindEvents() {
 
       const nextEl = focusable[idx];
       if (nextEl) {
-        nextEl.focus();
+        nextEl.focus({ preventScroll: true });
         nextEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
     } else if (st.screen === 's-app' && st.tab === 'explore' && !document.getElementById('exploreIndex').hidden && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
@@ -2275,7 +2293,7 @@ function bindEvents() {
 
        const nextEl = focusable[idx];
        if (nextEl) {
-         nextEl.focus();
+         nextEl.focus({ preventScroll: true });
          nextEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
        }
     } else if (st.screen === 's-nbhd' && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
@@ -2296,7 +2314,7 @@ function bindEvents() {
 
        const nextEl = focusable[idx];
        if (nextEl) {
-         nextEl.focus();
+         nextEl.focus({ preventScroll: true });
          nextEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
        }
     }
