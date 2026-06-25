@@ -1,17 +1,20 @@
-1. Add Brooklyn neighborhoods to the app
-   - I need to find all Brooklyn neighborhoods and create JSON files for each of them with some placeholder data or real data. Let's create a script to generate JSON files for Brooklyn neighborhoods.
-   - Update `categories` array in `index.html` to include all these new Brooklyn neighborhood categories.
+1. **Fix missing focus-visible styles in index.html**
+   - Use a node.js script to find the exact CSS block `*, *::before, *::after {\n      box-sizing: border-box; margin: 0; padding: 0;\n      -webkit-tap-highlight-color: transparent;\n    }` in `index.html`.
+   - Inject global focus styles right after the reset:
+     ```css
+     button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible {
+       outline: 2px solid var(--bd);
+       outline-offset: 2px;
+     }
+     ```
+   - Validate with `git diff index.html`.
 
-2. Add geolocation feature
-   - Add a "Locate Me" button to the UI, maybe near the category navigation or in a separate location control area.
-   - Implement the geolocation logic using the browser's Geolocation API (`navigator.geolocation.getCurrentPosition`).
-   - Define a list of coordinates (latitude, longitude) for each Brooklyn neighborhood.
-   - When the user clicks "Locate Me", get their coordinates and find the closest Brooklyn neighborhood using the Haversine formula or a simple distance calculation.
-   - If the user is outside NYC (we can define a bounding box or maximum distance from NYC center), show a message saying "Only for NYC neighborhoods".
-   - If the user is within NYC, switch to the closest neighborhood category.
-   - Also allow users to "put in a neighborhood" (perhaps a simple search or dropdown if the list gets too long).
+2. **Add Palette journal entry**
+   - Create a bash heredoc to append a new entry to `.Jules/palette.md` noting the lack of focus states in custom CSS resets and the solution (adding `:focus-visible`).
+   - Validate with `cat .Jules/palette.md | tail -n 10`.
 
-3. Pre commit steps
-   - Run `pre_commit_instructions` and follow the required checks.
+3. **Complete pre-commit steps**
+   - Complete pre commit steps to ensure proper testing, verifications, reviews and reflections are done.
 
-4. Submit the changes.
+4. **Submit changes**
+   - Use the `submit` tool to create a PR as the Palette persona.
