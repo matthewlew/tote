@@ -1,0 +1,3 @@
+## 2024-06-25 - Custom Keyboard Focus & Escape Blur
+**Learning:** Custom vanilla applications often miss baseline focus indicators for standard interactive elements. Also, smooth scrolling into view conflicts with default `.focus()`.
+**Action:** Always add global `:focus-visible` rules targeting interactive elements (`button`, `a`, `input`, `textarea`). Call `.focus({ preventScroll: true })` before `scrollIntoView()` to prevent browser defaults from interrupting the animation. Intercept the 'Escape' key within focused `INPUT` or `TEXTAREA` elements to call `e.target.blur()`, allowing keyboard users to escape input context.
