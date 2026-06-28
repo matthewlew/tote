@@ -24,6 +24,8 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--bd); outline-offset: 2px; }
+
     /* ══════════════════════════════════════════
        DESIGN TOKENS — LIGHT
     ══════════════════════════════════════════ */
@@ -2190,7 +2192,10 @@ function bindEvents() {
   /* Keyboard Shortcuts */
   document.addEventListener('keydown', e => {
     /* Ignore if focused on input/textarea */
-    if (['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+    if (['INPUT', 'TEXTAREA'].includes(e.target.tagName)) {
+      if (e.key === 'Escape') e.target.blur();
+      return;
+    }
 
     /* Location shortcut */
     if (e.key === 'l' || e.key === 'L') {
