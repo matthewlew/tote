@@ -1379,6 +1379,11 @@ function renderList(animate = false) {
   if (!items.length) { emptyEl.classList.add('show'); return; }
   emptyEl.classList.remove('show');
 
+  /* ⚡ Bolt Optimization: Batch DOM appends */
+  /* What: Use DocumentFragment instead of appending to DOM inside loop */
+  /* Why: Appending directly to DOM inside loop causes O(N) layout thrashing */
+  /* Impact: Speeds up rendering of large lists and improves performance */
+  const fragment = document.createDocumentFragment();
   items.forEach((p, i) => {
     const li = document.createElement('li');
     li.className = 'place' + (animate ? ' animate-in' : '');
@@ -1427,9 +1432,10 @@ function renderList(animate = false) {
         </div>
       </div>`;
 
-    listEl.appendChild(li);
+    fragment.appendChild(li);
   });
 
+  listEl.appendChild(fragment);
 }
 
 /* ══════════════════════════════════════════════
