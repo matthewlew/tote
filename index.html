@@ -1258,10 +1258,26 @@ function haversine(lat1, lng1, lat2, lng2) {
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
 }
 
+let _cachedSorted = null;
+let _cachedLat = null;
+let _cachedLng = null;
+let _cachedLen = null;
+
 function sortedPlaces() {
-  return PLACES
+  /* ⚡ Bolt Optimization: Memoize sortedPlaces
+     What: Caches the result of sortedPlaces based on reference coordinates and list length.
+     Why: Prevents redundant O(N) haversine calculations and O(N log N) sorting on every tab or filter change.
+     Impact: Eliminates expensive object cloning and sorting, making UI interactions noticeably faster. */
+  if (_cachedSorted && _cachedLat === st.refLat && _cachedLng === st.refLng && _cachedLen === PLACES.length) {
+    return _cachedSorted;
+  }
+  _cachedLat = st.refLat;
+  _cachedLng = st.refLng;
+  _cachedLen = PLACES.length;
+  _cachedSorted = PLACES
     .map(p => ({ ...p, dist: haversine(st.refLat, st.refLng, p.lat, p.lng) }))
     .sort((a, b) => a.dist - b.dist);
+  return _cachedSorted;
 }
 
 function filteredPlaces() {
