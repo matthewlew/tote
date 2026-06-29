@@ -1,0 +1,3 @@
+## 2024-10-24 - Focus Visibility and Scroll Navigation
+**Learning:** Vanilla JS apps often lack focus indicators. Moreover, list items require proper `tabindex` and `role="group"` along with event delegation for keyboard interaction. When scrolling elements into view during keyboard navigation, using `focus({ preventScroll: true })` before `scrollIntoView` correctly updates focus without interrupting scrolling animations.
+**Action:** Always add global `:focus-visible` rules, properly set up `tabindex` on interactable container lists, explicitly capture and handle `Escape` in text areas, and use `preventScroll` during automated programmatic scrolling.
