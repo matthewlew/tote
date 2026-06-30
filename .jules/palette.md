@@ -1,0 +1,3 @@
+## 2024-07-25 - Keyboard Navigation and Focus Enhancements
+**Learning:** When pairing `.focus()` with `.scrollIntoView({ behavior: 'smooth' })`, the browser's default focus behavior can interrupt or jank the smooth scrolling animation. Also, custom applications without a CSS reset often lack default focus indicators for inputs and buttons, hindering keyboard accessibility.
+**Action:** Always use `.focus({ preventScroll: true })` before `.scrollIntoView` to ensure screen readers announce the element without breaking the animation. Always include a global `:focus-visible` rule for standard interactive elements. Also, intercept `Escape` within inputs to allow keyboard users to blur and return to global shortcut navigation.
