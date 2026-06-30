@@ -1,0 +1,3 @@
+## 2025-06-30 - Added Baseline Focus Indicators
+**Learning:** This vanilla JS application relies on custom CSS resets but lacks a global `:focus-visible` rule. Without this, standard interactive elements like buttons, links, and inputs do not show clear keyboard focus rings when tabbing, severely compromising keyboard accessibility.
+**Action:** Always verify keyboard accessibility on custom applications and implement a global `:focus-visible` style for `button, a, input, textarea` ensuring strong outline contrast (e.g., using `--text` token) if built-in browser focus indicators have been reset or are insufficient.
