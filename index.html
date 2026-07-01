@@ -1258,10 +1258,20 @@ function haversine(lat1, lng1, lat2, lng2) {
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
 }
 
+let _sortedCache = null;
+let _sortedCacheKey = null;
 function sortedPlaces() {
-  return PLACES
+  const key = PLACES.length + '|' + st.refLat + '|' + st.refLng;
+  if (_sortedCacheKey === key) return _sortedCache;
+  _sortedCacheKey = key;
+  /* ⚡ Bolt Optimization: Memoize sorted list
+     What: Caches the sorted list of places based on list length and user location.
+     Why: sortedPlaces() is called frequently (e.g. on every filter click). Recalculating haversine distances and sorting on every call is unnecessary.
+     Impact: Eliminates redundant computation and haversine math, reducing main thread blocking during filter changes. */
+  _sortedCache = PLACES
     .map(p => ({ ...p, dist: haversine(st.refLat, st.refLng, p.lat, p.lng) }))
     .sort((a, b) => a.dist - b.dist);
+  return _sortedCache;
 }
 
 function filteredPlaces() {
