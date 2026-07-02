@@ -1323,11 +1323,13 @@ function renderNeighborhoods() {
   const container = document.getElementById('nbhdList');
   container.innerHTML = '';
   const boroughs = [...new Set(NEIGHBORHOODS.map(n => n.borough))];
+  /* ⚡ Bolt Optimization: Batched DOM appends with DocumentFragment to prevent O(N) layout thrashing / reflows / Improves list rendering speed */
+  const frag = document.createDocumentFragment();
   boroughs.forEach(b => {
     const lbl = document.createElement('div');
     lbl.className = 'nbhd-borough-label';
     lbl.textContent = b;
-    container.appendChild(lbl);
+    frag.appendChild(lbl);
 
     NEIGHBORHOODS.filter(n => n.borough === b).forEach(nbhd => {
       const nearby = PLACES.filter(p =>
@@ -1344,9 +1346,10 @@ function renderNeighborhoods() {
           <span class="nbhd-arr">→</span>
         </span>`;
       btn.addEventListener('click', () => selectNeighborhood(nbhd));
-      container.appendChild(btn);
+      frag.appendChild(btn);
     });
   });
+  container.appendChild(frag);
 }
 
 function selectNeighborhood(nbhd) {
@@ -1379,6 +1382,8 @@ function renderList(animate = false) {
   if (!items.length) { emptyEl.classList.add('show'); return; }
   emptyEl.classList.remove('show');
 
+  /* ⚡ Bolt Optimization: Batched DOM appends with DocumentFragment to prevent O(N) layout thrashing / reflows / Improves list rendering speed */
+  const frag = document.createDocumentFragment();
   items.forEach((p, i) => {
     const li = document.createElement('li');
     li.className = 'place' + (animate ? ' animate-in' : '');
@@ -1427,8 +1432,9 @@ function renderList(animate = false) {
         </div>
       </div>`;
 
-    listEl.appendChild(li);
+    frag.appendChild(li);
   });
+  listEl.appendChild(frag);
 
 }
 
@@ -2062,6 +2068,8 @@ function renderCollectionDetail(coll) {
   });
 
   const listEl = document.getElementById('collPlaceList');
+  /* ⚡ Bolt Optimization: Batched DOM appends with DocumentFragment to prevent O(N) layout thrashing / reflows / Improves list rendering speed */
+  const frag = document.createDocumentFragment();
   sorted.forEach((p, i) => {
     const saved = isSavedPlace(p.name);
     const li = document.createElement('li');
@@ -2120,8 +2128,9 @@ function renderCollectionDetail(coll) {
       });
     }
 
-    listEl.appendChild(li);
+    frag.appendChild(li);
   });
+  listEl.appendChild(frag);
 }
 
 /* ══════════════════════════════════════════════
