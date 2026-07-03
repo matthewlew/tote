@@ -1,0 +1,3 @@
+## 2024-07-03 - Keyboard Accessibility Polish
+**Learning:** Custom vanilla applications relying on CSS resets often lack built-in focus indicators for standard interactive elements (like buttons and inputs), making them inaccessible to keyboard users. Also, when implementing keyboard navigation that scrolls an element into view, explicitly calling `.focus({ preventScroll: true })` ensures screen readers correctly announce the focused state without the browser's default focus behavior interrupting the smooth scroll animation.
+**Action:** Always add a global `:focus-visible` rule targeting interactive elements to establish baseline keyboard accessibility. Ensure smooth scrolling operations combine with `preventScroll: true` on focus to maintain accessibility.
