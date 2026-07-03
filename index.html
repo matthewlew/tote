@@ -1379,6 +1379,11 @@ function renderList(animate = false) {
   if (!items.length) { emptyEl.classList.add('show'); return; }
   emptyEl.classList.remove('show');
 
+  /* ⚡ Bolt Optimization: DocumentFragment Batching
+     What: Batched DOM insertions using a DocumentFragment.
+     Why: Appending elements individually inside a loop causes multiple reflows/repaints.
+     Impact: Reduces layout recalculations, significantly speeding up list rendering. */
+  const fragment = document.createDocumentFragment();
   items.forEach((p, i) => {
     const li = document.createElement('li');
     li.className = 'place' + (animate ? ' animate-in' : '');
@@ -1427,8 +1432,9 @@ function renderList(animate = false) {
         </div>
       </div>`;
 
-    listEl.appendChild(li);
+    fragment.appendChild(li);
   });
+  listEl.appendChild(fragment);
 
 }
 
@@ -2062,6 +2068,7 @@ function renderCollectionDetail(coll) {
   });
 
   const listEl = document.getElementById('collPlaceList');
+  const collFragment = document.createDocumentFragment();
   sorted.forEach((p, i) => {
     const saved = isSavedPlace(p.name);
     const li = document.createElement('li');
@@ -2120,8 +2127,9 @@ function renderCollectionDetail(coll) {
       });
     }
 
-    listEl.appendChild(li);
+    collFragment.appendChild(li);
   });
+  listEl.appendChild(collFragment);
 }
 
 /* ══════════════════════════════════════════════
