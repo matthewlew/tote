@@ -1,0 +1,3 @@
+## 2024-05-15 - Vanilla JS Keyboard Navigation Polish
+**Learning:** Custom vanilla applications relying on CSS resets often lack built-in focus indicators. Additionally, when implementing keyboard navigation that scrolls an element into view smoothly, calling `.focus()` directly can interrupt the smooth scroll animation with the browser's default jump.
+**Action:** Always add a global `:focus-visible` rule targeting interactive elements. When manually focusing an element right before calling `scrollIntoView({ behavior: 'smooth' })`, always pass `{ preventScroll: true }` to `.focus()` to prevent jarring scroll jumps.
