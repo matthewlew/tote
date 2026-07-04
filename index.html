@@ -1464,11 +1464,18 @@ function toggleItem(id) {
    COUNTS + FILTER
 ══════════════════════════════════════════════ */
 function renderCounts() {
-  const all = sortedPlaces();
+  /* ⚡ Bolt Optimization: O(N) Category Counting
+     What: Replaced sortedPlaces() with a single O(N) pass over PLACES to tally categories.
+     Why: renderCounts previously calculated distances and sorted the entire PLACES array just to get category counts.
+     Impact: Reduces time complexity and saves expensive math and layout calculations. */
+  const counts = { 'All': PLACES.length };
+  for (let i = 0; i < PLACES.length; i++) {
+    const c = PLACES[i].cat;
+    counts[c] = (counts[c] || 0) + 1;
+  }
   CATS.forEach(c => {
-    const n = c === 'All' ? all.length : all.filter(p => p.cat === c).length;
     const el = document.getElementById('n-' + c);
-    if (el) el.textContent = n;
+    if (el) el.textContent = counts[c] || 0;
   });
 }
 
