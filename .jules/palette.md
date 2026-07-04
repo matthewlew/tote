@@ -1,0 +1,3 @@
+## 2024-05-24 - Keyboard Navigation Polish
+**Learning:** Custom vanilla applications relying on CSS resets often lack built-in focus indicators for standard elements. Furthermore, smooth scrolling via keyboard navigation can be interrupted by the browser's default focus behavior if `preventScroll: true` isn't used. Finally, keyboard users need an 'Escape' hatch from input contexts to return to global shortcuts.
+**Action:** Always add a baseline `:focus-visible` rule, pass `{ preventScroll: true }` when combining `.focus()` with `.scrollIntoView()`, and implement `Escape` handlers for inputs/textareas to blur them.
