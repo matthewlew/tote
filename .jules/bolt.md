@@ -11,3 +11,6 @@
 ## 2026-03-15 - RegExp Precompilation
 **Learning:** Re-instantiating the same regular expression literal inside a `.forEach` render loop adds a measurable overhead to execution time because the regex engine compiles it repeatedly.
 **Action:** When working with vanilla JS, extract constant regex patterns and assign them to a variable outside the render loop or function to avoid redundant compilations.
+## 2026-03-16 - Expensive Computation for Pure Tallying
+**Learning:** Generating derived counts directly off a sorted array (like `sortedPlaces()`) calculates distances and performs sorts just to measure category lengths, which impacts performance.
+**Action:** Tally counts using an `O(N)` hash map over the base array (`PLACES`) before iterating over category keys.
