@@ -1,0 +1,3 @@
+## 2024-07-05 - Global Focus Styles & Keyboard Scroll
+**Learning:** Custom vanilla applications relying on CSS resets often lack built-in focus indicators for standard interactive elements (like buttons and inputs), making them inaccessible to keyboard users. Also, when programmatically setting focus with `nextEl.focus()` alongside `scrollIntoView()`, the browser's default focus behavior can interrupt smooth scrolling.
+**Action:** Always add a global `:focus-visible` rule targeting interactive elements. When calling `focus()` before `scrollIntoView()`, explicitly use `focus({ preventScroll: true })`. Also intercept the 'Escape' key within focused inputs to allow users to blur and return to global shortcut navigation.
