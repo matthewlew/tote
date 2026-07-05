@@ -1,0 +1,3 @@
+## 2024-07-05 - Keyboard Accessibility Polish
+**Learning:** Custom vanilla applications relying on CSS resets often lack built-in focus indicators for standard interactive elements (like buttons and inputs), making them inaccessible to keyboard users. Additionally, calling `.focus()` before smooth scrolling interrupts the scroll animation unless `preventScroll: true` is explicitly provided. Finally, providing an `Escape` key handler in inputs allows users to blur the input and return to global shortcut navigation.
+**Action:** Always add a global `:focus-visible` rule targeting interactive elements, use `preventScroll: true` when combining `.focus()` and `scrollIntoView`, and provide an `Escape` key handler to escape input context.
