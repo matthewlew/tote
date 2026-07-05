@@ -1379,6 +1379,9 @@ function renderList(animate = false) {
   if (!items.length) { emptyEl.classList.add('show'); return; }
   emptyEl.classList.remove('show');
 
+  /* ⚡ Bolt Optimization: DocumentFragment Batching / Appending elements in a loop causes O(N) reflows / Reduces layout reflows from O(N) to O(1) */
+  const fragment = document.createDocumentFragment();
+
   items.forEach((p, i) => {
     const li = document.createElement('li');
     li.className = 'place' + (animate ? ' animate-in' : '');
@@ -1427,9 +1430,10 @@ function renderList(animate = false) {
         </div>
       </div>`;
 
-    listEl.appendChild(li);
+    fragment.appendChild(li);
   });
 
+  listEl.appendChild(fragment);
 }
 
 /* ══════════════════════════════════════════════
