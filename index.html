@@ -84,6 +84,12 @@
       min-height: 100dvh;
     }
 
+    /* Baseline Focus */
+    button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--bd);
+      outline-offset: 2px;
+    }
+
     /* Screens hidden by default */
     [hidden] { display: none !important; }
 
@@ -2192,6 +2198,22 @@ function bindEvents() {
     /* Ignore if focused on input/textarea */
     if (['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
 
+    /* Escape to close/back */
+    if (e.key === 'Escape') {
+      if (st.screen === 's-nbhd') {
+        showScreen(st.locMode ? 's-app' : 's-location');
+        return;
+      }
+      if (st.screen === 's-app' && st.tab === 'explore' && !document.getElementById('exploreDetail').hidden) {
+        closeCollection();
+        return;
+      }
+      if (st.screen === 's-app' && st.openId !== null) {
+        toggleItem(st.openId);
+        return;
+      }
+    }
+
     /* Location shortcut */
     if (e.key === 'l' || e.key === 'L') {
       e.preventDefault();
@@ -2254,7 +2276,7 @@ function bindEvents() {
 
       const nextEl = focusable[idx];
       if (nextEl) {
-        nextEl.focus();
+        nextEl.focus({ preventScroll: true });
         nextEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
     } else if (st.screen === 's-app' && st.tab === 'explore' && !document.getElementById('exploreIndex').hidden && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
@@ -2275,7 +2297,7 @@ function bindEvents() {
 
        const nextEl = focusable[idx];
        if (nextEl) {
-         nextEl.focus();
+         nextEl.focus({ preventScroll: true });
          nextEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
        }
     } else if (st.screen === 's-nbhd' && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
@@ -2296,7 +2318,7 @@ function bindEvents() {
 
        const nextEl = focusable[idx];
        if (nextEl) {
-         nextEl.focus();
+         nextEl.focus({ preventScroll: true });
          nextEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
        }
     }
