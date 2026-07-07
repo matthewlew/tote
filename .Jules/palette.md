@@ -17,3 +17,7 @@
 ## 2026-03-17 - Actionable Empty States
 **Learning:** Empty list states (like the "Nothing in this category" view) without direct call-to-actions create dead-ends for the user. When users are told what they *could* do (e.g., "Add places from your Google Maps list"), forcing them to manually discover how to do so (by hunting for the Import tab) adds friction to the onboarding flow.
 **Action:** Always provide an explicit, actionable Call-To-Action (CTA) button directly within empty state containers to route users smoothly to the solution, using existing UI components like `.bt-add`.
+
+## 2026-03-18 - Keyboard Navigation Polish
+**Learning:** In vanilla web applications with custom CSS resets, interactive elements like buttons and links often lose their default focus rings, breaking baseline keyboard accessibility. Additionally, when implementing custom list navigation with `ArrowUp`/`ArrowDown` and `scrollIntoView`, calling `.focus()` on an element triggers an immediate browser scroll that interrupts and breaks the smooth scrolling animation of `scrollIntoView`.
+**Action:** Always add a global `:focus-visible` rule for interactive elements (buttons, inputs, links) if a reset removes them. When programmatically focusing elements alongside a custom smooth scroll, always use `.focus({ preventScroll: true })` to allow the custom scroll animation to handle the viewport movement gracefully.
