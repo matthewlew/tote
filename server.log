@@ -1,0 +1,2 @@
+127.0.0.1 - - [08/Jul/2026 06:15:42] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [08/Jul/2026 06:15:43] "GET /fonts/FlorDeRuina-Semilla.woff2 HTTP/1.1" 200 -
