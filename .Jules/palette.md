@@ -17,3 +17,6 @@
 ## 2026-03-17 - Actionable Empty States
 **Learning:** Empty list states (like the "Nothing in this category" view) without direct call-to-actions create dead-ends for the user. When users are told what they *could* do (e.g., "Add places from your Google Maps list"), forcing them to manually discover how to do so (by hunting for the Import tab) adds friction to the onboarding flow.
 **Action:** Always provide an explicit, actionable Call-To-Action (CTA) button directly within empty state containers to route users smoothly to the solution, using existing UI components like `.bt-add`.
+## 2026-03-18 - Keyboard Navigation Polish
+**Learning:** Custom list components that rely on arrow keys for navigation and smooth scrolling can suffer from jarring view jumps if native focus is not prevented from auto-scrolling (`preventScroll: true`). Furthermore, a global focus-visible reset is crucial for non-standard interactive elements, and adding an Escape key handler provides a quick, intuitive way out of detailed views.
+**Action:** When implementing custom arrow navigation, pair `.scrollIntoView({ behavior: 'smooth' })` with `element.focus({ preventScroll: true })`. Establish baseline keyboard accessibility with global `:focus-visible` outlines, and always include `Escape` key handlers for dismissible contexts.
