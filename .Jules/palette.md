@@ -17,3 +17,7 @@
 ## 2026-03-17 - Actionable Empty States
 **Learning:** Empty list states (like the "Nothing in this category" view) without direct call-to-actions create dead-ends for the user. When users are told what they *could* do (e.g., "Add places from your Google Maps list"), forcing them to manually discover how to do so (by hunting for the Import tab) adds friction to the onboarding flow.
 **Action:** Always provide an explicit, actionable Call-To-Action (CTA) button directly within empty state containers to route users smoothly to the solution, using existing UI components like `.bt-add`.
+
+## 2026-03-20 - Cohesive Keyboard Navigation
+**Learning:** Adding baseline keyboard accessibility like tab indexing is insufficient if navigating causes abrupt viewport jumps (`focus()` without `preventScroll: true`) or if users have no way to quickly dismiss expanded views (like pressing `Escape`). Furthermore, custom apps built with CSS resets often completely lack focus indicators on standard elements (`button`, `a`, `input`), leaving keyboard users blind to their active state unless explicitly redefined.
+**Action:** Always add a global `:focus-visible` reset for interactive elements. When programmatically managing focus alongside smooth scrolling, use `preventScroll: true`. Ensure common keyboard idioms, like `Escape` to close modals or expanded rows, are explicitly wired up.
