@@ -70,6 +70,14 @@
     /* ══════════════════════════════════════════
        BASE
     ══════════════════════════════════════════ */
+    button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--bd);
+      outline-offset: 2px;
+    }
+
+    /* ══════════════════════════════════════════
+       BASE
+    ══════════════════════════════════════════ */
     html { height: 100%; background: var(--bg); }
 
     body {
@@ -2203,6 +2211,18 @@ function bindEvents() {
       return;
     }
 
+
+    /* Escape to close item/explore */
+    if (e.key === 'Escape') {
+      if (st.openId !== null) {
+        e.preventDefault();
+        toggleItem(st.openId);
+      } else if (!document.getElementById('exploreDetail').hidden) {
+        e.preventDefault();
+        closeCollection();
+      }
+    }
+
     /* Tab Switch: Left/Right arrows */
     if (st.screen === 's-app' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
       e.preventDefault();
@@ -2254,7 +2274,7 @@ function bindEvents() {
 
       const nextEl = focusable[idx];
       if (nextEl) {
-        nextEl.focus();
+        nextEl.focus({ preventScroll: true });
         nextEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
     } else if (st.screen === 's-app' && st.tab === 'explore' && !document.getElementById('exploreIndex').hidden && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
@@ -2275,7 +2295,7 @@ function bindEvents() {
 
        const nextEl = focusable[idx];
        if (nextEl) {
-         nextEl.focus();
+         nextEl.focus({ preventScroll: true });
          nextEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
        }
     } else if (st.screen === 's-nbhd' && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
@@ -2296,7 +2316,7 @@ function bindEvents() {
 
        const nextEl = focusable[idx];
        if (nextEl) {
-         nextEl.focus();
+         nextEl.focus({ preventScroll: true });
          nextEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
        }
     }
