@@ -17,3 +17,6 @@
 ## 2026-03-17 - Actionable Empty States
 **Learning:** Empty list states (like the "Nothing in this category" view) without direct call-to-actions create dead-ends for the user. When users are told what they *could* do (e.g., "Add places from your Google Maps list"), forcing them to manually discover how to do so (by hunting for the Import tab) adds friction to the onboarding flow.
 **Action:** Always provide an explicit, actionable Call-To-Action (CTA) button directly within empty state containers to route users smoothly to the solution, using existing UI components like `.bt-add`.
+## 2024-05-18 - Keyboard Navigation with Smooth Scrolling
+**Learning:** When programmatically focusing elements (using `.focus()`) while simultaneously applying custom smooth scrolling (`scrollIntoView({ behavior: 'smooth' })`), the browser's default focus behavior abruptly jumps the viewport, interrupting the scroll animation.
+**Action:** Always use `.focus({ preventScroll: true })` when manually triggering a scroll animation immediately after focusing an element.
