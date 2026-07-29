@@ -17,3 +17,6 @@
 ## 2026-03-17 - Actionable Empty States
 **Learning:** Empty list states (like the "Nothing in this category" view) without direct call-to-actions create dead-ends for the user. When users are told what they *could* do (e.g., "Add places from your Google Maps list"), forcing them to manually discover how to do so (by hunting for the Import tab) adds friction to the onboarding flow.
 **Action:** Always provide an explicit, actionable Call-To-Action (CTA) button directly within empty state containers to route users smoothly to the solution, using existing UI components like `.bt-add`.
+## 2023-10-24 - Keyboard Accessibility Polish
+**Learning:** Custom CSS resets often strip default focus indicators, and custom smooth scrolling implementations conflict with native `.focus()` jump behavior. Additionally, vanilla JS global state for expanded items (`st.openId`) needs explicit Escape key handlers since there is no native modal dialog wrapping them.
+**Action:** Always add a global `:focus-visible` rule, use `{ preventScroll: true }` when pairing focus with `scrollIntoView`, and explicitly bind Escape to global state toggles.
