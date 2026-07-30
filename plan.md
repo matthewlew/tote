@@ -1,17 +1,14 @@
-1. Add Brooklyn neighborhoods to the app
-   - I need to find all Brooklyn neighborhoods and create JSON files for each of them with some placeholder data or real data. Let's create a script to generate JSON files for Brooklyn neighborhoods.
-   - Update `categories` array in `index.html` to include all these new Brooklyn neighborhood categories.
-
-2. Add geolocation feature
-   - Add a "Locate Me" button to the UI, maybe near the category navigation or in a separate location control area.
-   - Implement the geolocation logic using the browser's Geolocation API (`navigator.geolocation.getCurrentPosition`).
-   - Define a list of coordinates (latitude, longitude) for each Brooklyn neighborhood.
-   - When the user clicks "Locate Me", get their coordinates and find the closest Brooklyn neighborhood using the Haversine formula or a simple distance calculation.
-   - If the user is outside NYC (we can define a bounding box or maximum distance from NYC center), show a message saying "Only for NYC neighborhoods".
-   - If the user is within NYC, switch to the closest neighborhood category.
-   - Also allow users to "put in a neighborhood" (perhaps a simple search or dropdown if the list gets too long).
-
-3. Pre commit steps
-   - Run `pre_commit_instructions` and follow the required checks.
-
-4. Submit the changes.
+1. **Refactor `renderList` to use `DocumentFragment`:**
+   - Update `renderList` in `index.html` to append list items to a `DocumentFragment` inside the loop, and then append the fragment to `listEl` outside the loop.
+   - This improves performance by reducing the number of reflows from O(N) to O(1).
+2. **Refactor `renderCollectionDetail` to use `DocumentFragment`:**
+   - Update `renderCollectionDetail` to similarly use a `DocumentFragment` for rendering the list of places within a collection.
+3. **Refactor `renderNeighborhoods` to use `DocumentFragment`:**
+   - Update `renderNeighborhoods` to use a `DocumentFragment` for the neighborhoods list.
+4. **Refactor `renderExploreIndex` to use `DocumentFragment`:**
+   - Update `renderExploreIndex` to use a `DocumentFragment` for the collections index list.
+5. **Run test suite and format/lint checks:**
+   - Ensure a background server is running, run tests (`node test.js && python3 test_bg.py && python3 test_empty_state.py && python3 verify.py && python3 verify_expand.py && python3 verify_keypress.py && python3 verify_mobile.py`). Clean up server afterwards.
+6. **Complete pre-commit steps to ensure proper testing, verification, review, and reflection are done.**
+7. **Submit pull request:**
+   - Create a PR with the required Bolt format ("⚡ Bolt: [performance improvement]").

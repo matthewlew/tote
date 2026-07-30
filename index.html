@@ -1322,12 +1322,13 @@ function updateLocUI() {
 function renderNeighborhoods() {
   const container = document.getElementById('nbhdList');
   container.innerHTML = '';
+  const nbhdFragment = document.createDocumentFragment();
   const boroughs = [...new Set(NEIGHBORHOODS.map(n => n.borough))];
   boroughs.forEach(b => {
     const lbl = document.createElement('div');
     lbl.className = 'nbhd-borough-label';
     lbl.textContent = b;
-    container.appendChild(lbl);
+    nbhdFragment.appendChild(lbl);
 
     NEIGHBORHOODS.filter(n => n.borough === b).forEach(nbhd => {
       const nearby = PLACES.filter(p =>
@@ -1344,9 +1345,10 @@ function renderNeighborhoods() {
           <span class="nbhd-arr">→</span>
         </span>`;
       btn.addEventListener('click', () => selectNeighborhood(nbhd));
-      container.appendChild(btn);
+      nbhdFragment.appendChild(btn);
     });
   });
+  container.appendChild(nbhdFragment);
 }
 
 function selectNeighborhood(nbhd) {
@@ -1367,6 +1369,10 @@ function selectNeighborhood(nbhd) {
    Toggle is handled by toggleItem() — NO re-render
 ══════════════════════════════════════════════ */
 function renderList(animate = false) {
+  /* ⚡ Bolt Optimization: Batch DOM insertions
+     What: Used DocumentFragment to batch appending list items.
+     Why: Appending to the active DOM in a loop causes O(N) reflows and layout thrashing.
+     Impact: Reduces reflows to O(1), significantly speeding up rendering. */
   const listEl  = document.getElementById('list');
   const emptyEl = document.getElementById('empty');
   const nEl     = document.getElementById('resN');
@@ -1379,6 +1385,7 @@ function renderList(animate = false) {
   if (!items.length) { emptyEl.classList.add('show'); return; }
   emptyEl.classList.remove('show');
 
+  const listFragment = document.createDocumentFragment();
   items.forEach((p, i) => {
     const li = document.createElement('li');
     li.className = 'place' + (animate ? ' animate-in' : '');
@@ -1427,9 +1434,10 @@ function renderList(animate = false) {
         </div>
       </div>`;
 
-    listEl.appendChild(li);
+    listFragment.appendChild(li);
   });
 
+  listEl.appendChild(listFragment);
 }
 
 /* ══════════════════════════════════════════════
@@ -1969,6 +1977,7 @@ function renderExploreIndex() {
     near2: nearbyCount(c, 2.5),
   })).sort((a, b) => b.near1 - a.near1 || b.near2 - a.near2);
 
+  const collFragment = document.createDocumentFragment();
   sorted.forEach(coll => {
     const card = document.createElement('div');
     card.className = 'coll-card';
@@ -1995,8 +2004,9 @@ function renderExploreIndex() {
     card.addEventListener('keydown', e => {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCollection(coll); }
     });
-    listEl.appendChild(card);
+    collFragment.appendChild(card);
   });
+  listEl.appendChild(collFragment);
 }
 
 function openCollection(coll) {
@@ -2062,6 +2072,7 @@ function renderCollectionDetail(coll) {
   });
 
   const listEl = document.getElementById('collPlaceList');
+  const placeFragment = document.createDocumentFragment();
   sorted.forEach((p, i) => {
     const saved = isSavedPlace(p.name);
     const li = document.createElement('li');
@@ -2120,8 +2131,9 @@ function renderCollectionDetail(coll) {
       });
     }
 
-    listEl.appendChild(li);
+    placeFragment.appendChild(li);
   });
+  listEl.appendChild(placeFragment);
 }
 
 /* ══════════════════════════════════════════════
