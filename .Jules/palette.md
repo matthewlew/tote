@@ -17,3 +17,7 @@
 ## 2026-03-17 - Actionable Empty States
 **Learning:** Empty list states (like the "Nothing in this category" view) without direct call-to-actions create dead-ends for the user. When users are told what they *could* do (e.g., "Add places from your Google Maps list"), forcing them to manually discover how to do so (by hunting for the Import tab) adds friction to the onboarding flow.
 **Action:** Always provide an explicit, actionable Call-To-Action (CTA) button directly within empty state containers to route users smoothly to the solution, using existing UI components like `.bt-add`.
+
+## 2026-03-18 - Smooth Scrolling with Programmatic Focus and Escape Handlers
+**Learning:** In custom list interactions with programmatic focus, calling `element.focus()` concurrently with `scrollIntoView({ behavior: 'smooth' })` causes the browser's native focus handling to jump the viewport instantly, cancelling the smooth scroll animation. Furthermore, custom expanded list items lacking explicit `Escape` key handlers trap keyboard users.
+**Action:** Always pass `{ preventScroll: true }` to `.focus()` when animating scroll position manually, and explicitly bind the `Escape` key to any custom UI toggle functions (like `toggleItem`) to allow users to back out gracefully.
