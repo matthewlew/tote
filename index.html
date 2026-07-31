@@ -1323,11 +1323,12 @@ function renderNeighborhoods() {
   const container = document.getElementById('nbhdList');
   container.innerHTML = '';
   const boroughs = [...new Set(NEIGHBORHOODS.map(n => n.borough))];
+  const nbhdFrag = document.createDocumentFragment(); /* ⚡ Bolt Optimization: Batch DOM insertions / Avoid O(N) reflows / Faster list rendering */
   boroughs.forEach(b => {
     const lbl = document.createElement('div');
     lbl.className = 'nbhd-borough-label';
     lbl.textContent = b;
-    container.appendChild(lbl);
+    nbhdFrag.appendChild(lbl);
 
     NEIGHBORHOODS.filter(n => n.borough === b).forEach(nbhd => {
       const nearby = PLACES.filter(p =>
@@ -1344,9 +1345,11 @@ function renderNeighborhoods() {
           <span class="nbhd-arr">→</span>
         </span>`;
       btn.addEventListener('click', () => selectNeighborhood(nbhd));
-      container.appendChild(btn);
+      nbhdFrag.appendChild(btn);
     });
   });
+
+  container.appendChild(nbhdFrag); /* ⚡ Bolt Optimization: Append fragment once to avoid N reflows */
 }
 
 function selectNeighborhood(nbhd) {
@@ -1379,6 +1382,7 @@ function renderList(animate = false) {
   if (!items.length) { emptyEl.classList.add('show'); return; }
   emptyEl.classList.remove('show');
 
+  const frag = document.createDocumentFragment(); /* ⚡ Bolt Optimization: Batch DOM insertions / Avoid O(N) reflows / Faster list rendering */
   items.forEach((p, i) => {
     const li = document.createElement('li');
     li.className = 'place' + (animate ? ' animate-in' : '');
@@ -1427,9 +1431,10 @@ function renderList(animate = false) {
         </div>
       </div>`;
 
-    listEl.appendChild(li);
+    frag.appendChild(li);
   });
 
+  listEl.appendChild(frag); /* ⚡ Bolt Optimization: Append fragment once to avoid N reflows */
 }
 
 /* ══════════════════════════════════════════════
@@ -1962,6 +1967,7 @@ function renderExploreIndex() {
   listEl.innerHTML = '';
   nEl.textContent  = COLLECTIONS.length + ' list' + (COLLECTIONS.length !== 1 ? 's' : '');
 
+  const expFrag = document.createDocumentFragment(); /* ⚡ Bolt Optimization: Batch DOM insertions / Avoid O(N) reflows / Faster list rendering */
   /* Sort by number of places within 1 mi, then 2.5 mi */
   const sorted = COLLECTIONS.map(c => ({
     ...c,
@@ -1995,8 +2001,10 @@ function renderExploreIndex() {
     card.addEventListener('keydown', e => {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCollection(coll); }
     });
-    listEl.appendChild(card);
+    expFrag.appendChild(card);
   });
+
+  listEl.appendChild(expFrag); /* ⚡ Bolt Optimization: Append fragment once to avoid N reflows */
 }
 
 function openCollection(coll) {
@@ -2062,6 +2070,8 @@ function renderCollectionDetail(coll) {
   });
 
   const listEl = document.getElementById('collPlaceList');
+  const detailFrag = document.createDocumentFragment(); /* ⚡ Bolt Optimization: Batch DOM insertions / Avoid O(N) reflows / Faster list rendering */
+
   sorted.forEach((p, i) => {
     const saved = isSavedPlace(p.name);
     const li = document.createElement('li');
@@ -2120,8 +2130,10 @@ function renderCollectionDetail(coll) {
       });
     }
 
-    listEl.appendChild(li);
+    detailFrag.appendChild(li);
   });
+
+  listEl.appendChild(detailFrag); /* ⚡ Bolt Optimization: Append fragment once to avoid N reflows */
 }
 
 /* ══════════════════════════════════════════════
