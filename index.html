@@ -87,6 +87,12 @@
     /* Screens hidden by default */
     [hidden] { display: none !important; }
 
+    /* Global Focus Outline for Accessibility */
+    button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex="0"]:focus-visible {
+      outline: 2px solid var(--bd);
+      outline-offset: 2px;
+    }
+
     /* ══════════════════════════════════════════
        SHARED SCREEN SHELL
     ══════════════════════════════════════════ */
