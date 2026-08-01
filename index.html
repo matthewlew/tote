@@ -1323,6 +1323,8 @@ function renderNeighborhoods() {
   const container = document.getElementById('nbhdList');
   container.innerHTML = '';
   const boroughs = [...new Set(NEIGHBORHOODS.map(n => n.borough))];
+  /* ⚡ Bolt Optimization: Batch DOM Updates / Append to a DocumentFragment before adding to DOM to prevent layout thrashing and multiple reflows / O(N) reflows reduced to O(1) */
+  const frag = document.createDocumentFragment();
   boroughs.forEach(b => {
     const lbl = document.createElement('div');
     lbl.className = 'nbhd-borough-label';
@@ -1344,9 +1346,10 @@ function renderNeighborhoods() {
           <span class="nbhd-arr">→</span>
         </span>`;
       btn.addEventListener('click', () => selectNeighborhood(nbhd));
-      container.appendChild(btn);
+      frag.appendChild(btn);
     });
   });
+  container.appendChild(frag);
 }
 
 function selectNeighborhood(nbhd) {
@@ -1379,6 +1382,8 @@ function renderList(animate = false) {
   if (!items.length) { emptyEl.classList.add('show'); return; }
   emptyEl.classList.remove('show');
 
+  /* ⚡ Bolt Optimization: Batch DOM Updates / Append to a DocumentFragment before adding to DOM to prevent layout thrashing and multiple reflows / O(N) reflows reduced to O(1) */
+  const frag = document.createDocumentFragment();
   items.forEach((p, i) => {
     const li = document.createElement('li');
     li.className = 'place' + (animate ? ' animate-in' : '');
@@ -1427,8 +1432,9 @@ function renderList(animate = false) {
         </div>
       </div>`;
 
-    listEl.appendChild(li);
+    frag.appendChild(li);
   });
+  listEl.appendChild(frag);
 
 }
 
@@ -1969,6 +1975,8 @@ function renderExploreIndex() {
     near2: nearbyCount(c, 2.5),
   })).sort((a, b) => b.near1 - a.near1 || b.near2 - a.near2);
 
+  /* ⚡ Bolt Optimization: Batch DOM Updates / Append to a DocumentFragment before adding to DOM to prevent layout thrashing and multiple reflows / O(N) reflows reduced to O(1) */
+  const frag = document.createDocumentFragment();
   sorted.forEach(coll => {
     const card = document.createElement('div');
     card.className = 'coll-card';
@@ -1995,8 +2003,9 @@ function renderExploreIndex() {
     card.addEventListener('keydown', e => {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCollection(coll); }
     });
-    listEl.appendChild(card);
+    frag.appendChild(card);
   });
+  listEl.appendChild(frag);
 }
 
 function openCollection(coll) {
@@ -2062,6 +2071,8 @@ function renderCollectionDetail(coll) {
   });
 
   const listEl = document.getElementById('collPlaceList');
+  /* ⚡ Bolt Optimization: Batch DOM Updates / Append to a DocumentFragment before adding to DOM to prevent layout thrashing and multiple reflows / O(N) reflows reduced to O(1) */
+  const frag = document.createDocumentFragment();
   sorted.forEach((p, i) => {
     const saved = isSavedPlace(p.name);
     const li = document.createElement('li');
@@ -2120,8 +2131,9 @@ function renderCollectionDetail(coll) {
       });
     }
 
-    listEl.appendChild(li);
+    frag.appendChild(li);
   });
+  listEl.appendChild(frag);
 }
 
 /* ══════════════════════════════════════════════
