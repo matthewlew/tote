@@ -17,3 +17,7 @@
 ## 2026-03-17 - Actionable Empty States
 **Learning:** Empty list states (like the "Nothing in this category" view) without direct call-to-actions create dead-ends for the user. When users are told what they *could* do (e.g., "Add places from your Google Maps list"), forcing them to manually discover how to do so (by hunting for the Import tab) adds friction to the onboarding flow.
 **Action:** Always provide an explicit, actionable Call-To-Action (CTA) button directly within empty state containers to route users smoothly to the solution, using existing UI components like `.bt-add`.
+
+## 2024-08-01 - Global key handlers for UI state & Smooth Scroll Focus
+**Learning:** The application uses global state (`st.openId` and explore view visibility) instead of local component state, so keyboard interactions like `Escape` must explicitly toggle these global elements at the document level (e.g. `document.addEventListener('keyup')`). Furthermore, programmatically focusing elements (via `nextEl.focus()`) during custom scroll events can cause abrupt viewport jumps unless `preventScroll: true` is explicitly passed.
+**Action:** When implementing keyboard shortcuts (like `Escape` for closing modals/expanded items) in vanilla JS, always target the global state managers (like `toggleItem` and `closeCollection`) from document-level listeners. Always use `.focus({ preventScroll: true })` when combining programmatic focus with custom smooth scrolling logic.
