@@ -17,3 +17,7 @@
 ## 2026-03-17 - Actionable Empty States
 **Learning:** Empty list states (like the "Nothing in this category" view) without direct call-to-actions create dead-ends for the user. When users are told what they *could* do (e.g., "Add places from your Google Maps list"), forcing them to manually discover how to do so (by hunting for the Import tab) adds friction to the onboarding flow.
 **Action:** Always provide an explicit, actionable Call-To-Action (CTA) button directly within empty state containers to route users smoothly to the solution, using existing UI components like `.bt-add`.
+
+## 2026-08-02 - Keyboard Accessibility and Focus Indicators
+**Learning:** Adding `tabindex="0"` programmatically to dynamic list elements makes them focusable, but without `:focus-visible` styles, the user has no visual indication of where they are on the page. Furthermore, programmatic `.focus()` calls trigger the browser's default jumpy scroll behavior which can be disorienting, and relying purely on arrow keys without standard shortcuts like `Escape` to close views limits utility.
+**Action:** When making elements focusable via `tabindex`, always ensure a corresponding `:focus-visible` CSS rule exists. When manually focusing elements during custom keyboard navigation (like Up/Down arrow handlers), pass `{ preventScroll: true }` to `.focus()` and rely on `.scrollIntoView({ behavior: 'smooth' })` instead. Finally, always provide an `Escape` key handler to dismiss custom overlays or expanded states.
