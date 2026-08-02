@@ -254,6 +254,7 @@
     }
     .nbhd-item:hover  { background: var(--surface); }
     .nbhd-item:active { background: var(--raised); }
+    .nbhd-item:focus-visible { outline: 1px solid var(--bd); outline-offset: -1px; background: var(--surface); }
     .nbhd-item-name {
       font-size: 13px;
       font-weight: 600;
@@ -879,6 +880,7 @@
     .coll-bookmark-btn.all-saved { opacity: 0.35; cursor: default; }
 
     /* Collection place rows */
+    .coll-place:focus-visible { outline: 1px solid var(--bd); outline-offset: -1px; background: var(--surface); }
     .coll-place {
       display: grid;
       grid-template-columns: 58px 1fr auto;
@@ -1337,6 +1339,7 @@ function renderNeighborhoods() {
       const btn = document.createElement('button');
       btn.className = 'nbhd-item';
       btn.setAttribute('aria-label', `${nbhd.name}, ${nearby} places within 2.5 miles`);
+      btn.setAttribute('tabindex', '0');
       btn.innerHTML = `
         <span class="nbhd-item-name">${nbhd.name}</span>
         <span class="nbhd-item-right">
@@ -2066,6 +2069,7 @@ function renderCollectionDetail(coll) {
     const saved = isSavedPlace(p.name);
     const li = document.createElement('li');
     li.className = 'coll-place animate-in';
+    li.setAttribute('tabindex', '0');
     li.style.animationDelay = (i * 18) + 'ms';
 
     li.innerHTML = `
@@ -2192,6 +2196,20 @@ function bindEvents() {
     /* Ignore if focused on input/textarea */
     if (['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
 
+
+    /* Escape to close items or explore detail */
+    if (e.key === 'Escape') {
+      if (st.openId !== null) {
+        e.preventDefault();
+        toggleItem(st.openId);
+        return;
+      } else if (!document.getElementById('exploreDetail').hidden) {
+        e.preventDefault();
+        closeCollection();
+        return;
+      }
+    }
+
     /* Location shortcut */
     if (e.key === 'l' || e.key === 'L') {
       e.preventDefault();
@@ -2254,7 +2272,7 @@ function bindEvents() {
 
       const nextEl = focusable[idx];
       if (nextEl) {
-        nextEl.focus();
+        nextEl.focus({ preventScroll: true });
         nextEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
     } else if (st.screen === 's-app' && st.tab === 'explore' && !document.getElementById('exploreIndex').hidden && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
@@ -2275,7 +2293,7 @@ function bindEvents() {
 
        const nextEl = focusable[idx];
        if (nextEl) {
-         nextEl.focus();
+         nextEl.focus({ preventScroll: true });
          nextEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
        }
     } else if (st.screen === 's-nbhd' && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
@@ -2296,7 +2314,7 @@ function bindEvents() {
 
        const nextEl = focusable[idx];
        if (nextEl) {
-         nextEl.focus();
+         nextEl.focus({ preventScroll: true });
          nextEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
        }
     }
