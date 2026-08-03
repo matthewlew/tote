@@ -17,3 +17,7 @@
 ## 2026-03-17 - Actionable Empty States
 **Learning:** Empty list states (like the "Nothing in this category" view) without direct call-to-actions create dead-ends for the user. When users are told what they *could* do (e.g., "Add places from your Google Maps list"), forcing them to manually discover how to do so (by hunting for the Import tab) adds friction to the onboarding flow.
 **Action:** Always provide an explicit, actionable Call-To-Action (CTA) button directly within empty state containers to route users smoothly to the solution, using existing UI components like `.bt-add`.
+
+## 2026-08-03 - Escape Key in Detail Views
+**Learning:** Adding `Escape` key handling to close detail views and popups makes keyboard navigation much faster and expected for desktop users. Without it, users are forced to shift focus to a specific close button or "Back" button, breaking flow. Furthermore, smooth scrolling to items during keyboard navigation disrupts native focusing.
+**Action:** Always implement `Escape` to close modals, detail views, or expanded list items. When programmatic focusing is combined with `scrollIntoView`, ensure `preventScroll: true` is passed to the `focus()` call to prevent abrupt jumping.
