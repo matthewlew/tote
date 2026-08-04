@@ -1322,12 +1322,13 @@ function updateLocUI() {
 function renderNeighborhoods() {
   const container = document.getElementById('nbhdList');
   container.innerHTML = '';
+  const nbhdFrag = document.createDocumentFragment();
   const boroughs = [...new Set(NEIGHBORHOODS.map(n => n.borough))];
   boroughs.forEach(b => {
     const lbl = document.createElement('div');
     lbl.className = 'nbhd-borough-label';
     lbl.textContent = b;
-    container.appendChild(lbl);
+    nbhdFrag.appendChild(lbl);
 
     NEIGHBORHOODS.filter(n => n.borough === b).forEach(nbhd => {
       const nearby = PLACES.filter(p =>
@@ -1344,9 +1345,11 @@ function renderNeighborhoods() {
           <span class="nbhd-arr">→</span>
         </span>`;
       btn.addEventListener('click', () => selectNeighborhood(nbhd));
-      container.appendChild(btn);
+      nbhdFrag.appendChild(btn);
     });
   });
+  /* ⚡ Bolt Optimization: Batch DOM appends */
+  container.appendChild(nbhdFrag);
 }
 
 function selectNeighborhood(nbhd) {
@@ -1378,6 +1381,8 @@ function renderList(animate = false) {
 
   if (!items.length) { emptyEl.classList.add('show'); return; }
   emptyEl.classList.remove('show');
+
+  const listFrag = document.createDocumentFragment();
 
   items.forEach((p, i) => {
     const li = document.createElement('li');
@@ -1427,9 +1432,10 @@ function renderList(animate = false) {
         </div>
       </div>`;
 
-    listEl.appendChild(li);
+    listFrag.appendChild(li);
   });
-
+  /* ⚡ Bolt Optimization: Batch DOM appends with DocumentFragment to prevent layout thrashing */
+  listEl.appendChild(listFrag);
 }
 
 /* ══════════════════════════════════════════════
@@ -1841,6 +1847,7 @@ function initImport() {
       /* Show disambiguation UI */
       disambigEl.hidden = false;
       disambigList.innerHTML = '';
+      const disambigFrag = document.createDocumentFragment();
       ambiguous.forEach(group => {
         const groupEl = document.createElement('div');
         groupEl.className = 'disambig-group';
@@ -1859,8 +1866,10 @@ function initImport() {
           });
           groupEl.appendChild(opt);
         });
-        disambigList.appendChild(groupEl);
+        disambigFrag.appendChild(groupEl);
       });
+      /* ⚡ Bolt Optimization: Batch DOM appends */
+      disambigList.appendChild(disambigFrag);
 
       /* Store pending unambiguous so we can add them together on confirm */
       disambigBtn._pending = { unambiguous, ambiguous, dupCount };
@@ -1962,6 +1971,8 @@ function renderExploreIndex() {
   listEl.innerHTML = '';
   nEl.textContent  = COLLECTIONS.length + ' list' + (COLLECTIONS.length !== 1 ? 's' : '');
 
+  const collFrag = document.createDocumentFragment();
+
   /* Sort by number of places within 1 mi, then 2.5 mi */
   const sorted = COLLECTIONS.map(c => ({
     ...c,
@@ -1995,8 +2006,10 @@ function renderExploreIndex() {
     card.addEventListener('keydown', e => {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCollection(coll); }
     });
-    listEl.appendChild(card);
+    collFrag.appendChild(card);
   });
+  /* ⚡ Bolt Optimization: Batch DOM appends */
+  listEl.appendChild(collFrag);
 }
 
 function openCollection(coll) {
@@ -2062,6 +2075,7 @@ function renderCollectionDetail(coll) {
   });
 
   const listEl = document.getElementById('collPlaceList');
+  const detailFrag = document.createDocumentFragment();
   sorted.forEach((p, i) => {
     const saved = isSavedPlace(p.name);
     const li = document.createElement('li');
@@ -2120,8 +2134,10 @@ function renderCollectionDetail(coll) {
       });
     }
 
-    listEl.appendChild(li);
+    detailFrag.appendChild(li);
   });
+  /* ⚡ Bolt Optimization: Batch DOM appends */
+  listEl.appendChild(detailFrag);
 }
 
 /* ══════════════════════════════════════════════
