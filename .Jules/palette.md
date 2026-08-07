@@ -17,3 +17,7 @@
 ## 2026-03-17 - Actionable Empty States
 **Learning:** Empty list states (like the "Nothing in this category" view) without direct call-to-actions create dead-ends for the user. When users are told what they *could* do (e.g., "Add places from your Google Maps list"), forcing them to manually discover how to do so (by hunting for the Import tab) adds friction to the onboarding flow.
 **Action:** Always provide an explicit, actionable Call-To-Action (CTA) button directly within empty state containers to route users smoothly to the solution, using existing UI components like `.bt-add`.
+
+## 2026-03-24 - Escape Key Support for Overlays and Expanded States
+**Learning:** Keyboard-only users become trapped when they open an expanded list item (`.p-row`) or an overlay view (like the Explore collection detail or Neighborhood screen) without an obvious, standard keystroke to dismiss it. Relying strictly on spatial back buttons or re-clicking the same item breaks standard accessibility expectations.
+**Action:** Always bind the `Escape` key globally to dismiss the currently active overlay, modal, or expanded list item. For expanded list items, ensure that closing them programmatically via `Escape` returns focus to the trigger element (the closed item) so users do not lose their place in the list.
