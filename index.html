@@ -1322,12 +1322,13 @@ function updateLocUI() {
 function renderNeighborhoods() {
   const container = document.getElementById('nbhdList');
   container.innerHTML = '';
+  const nbhdFrag = document.createDocumentFragment();
   const boroughs = [...new Set(NEIGHBORHOODS.map(n => n.borough))];
   boroughs.forEach(b => {
     const lbl = document.createElement('div');
     lbl.className = 'nbhd-borough-label';
     lbl.textContent = b;
-    container.appendChild(lbl);
+    nbhdFrag.appendChild(lbl);
 
     NEIGHBORHOODS.filter(n => n.borough === b).forEach(nbhd => {
       const nearby = PLACES.filter(p =>
@@ -1344,9 +1345,11 @@ function renderNeighborhoods() {
           <span class="nbhd-arr">→</span>
         </span>`;
       btn.addEventListener('click', () => selectNeighborhood(nbhd));
-      container.appendChild(btn);
+      nbhdFrag.appendChild(btn);
     });
   });
+  container.appendChild(nbhdFrag);
+
 }
 
 function selectNeighborhood(nbhd) {
@@ -1379,6 +1382,7 @@ function renderList(animate = false) {
   if (!items.length) { emptyEl.classList.add('show'); return; }
   emptyEl.classList.remove('show');
 
+  const listFrag = document.createDocumentFragment();
   items.forEach((p, i) => {
     const li = document.createElement('li');
     li.className = 'place' + (animate ? ' animate-in' : '');
@@ -1427,8 +1431,9 @@ function renderList(animate = false) {
         </div>
       </div>`;
 
-    listEl.appendChild(li);
+    listFrag.appendChild(li);
   });
+  listEl.appendChild(listFrag);
 
 }
 
@@ -1841,6 +1846,7 @@ function initImport() {
       /* Show disambiguation UI */
       disambigEl.hidden = false;
       disambigList.innerHTML = '';
+      const disambigFrag = document.createDocumentFragment();
       ambiguous.forEach(group => {
         const groupEl = document.createElement('div');
         groupEl.className = 'disambig-group';
@@ -1859,8 +1865,10 @@ function initImport() {
           });
           groupEl.appendChild(opt);
         });
-        disambigList.appendChild(groupEl);
+        disambigFrag.appendChild(groupEl);
       });
+      disambigList.appendChild(disambigFrag);
+
 
       /* Store pending unambiguous so we can add them together on confirm */
       disambigBtn._pending = { unambiguous, ambiguous, dupCount };
@@ -1969,6 +1977,7 @@ function renderExploreIndex() {
     near2: nearbyCount(c, 2.5),
   })).sort((a, b) => b.near1 - a.near1 || b.near2 - a.near2);
 
+  const exploreIndexFrag = document.createDocumentFragment();
   sorted.forEach(coll => {
     const card = document.createElement('div');
     card.className = 'coll-card';
@@ -1995,8 +2004,10 @@ function renderExploreIndex() {
     card.addEventListener('keydown', e => {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCollection(coll); }
     });
-    listEl.appendChild(card);
+    exploreIndexFrag.appendChild(card);
   });
+  listEl.appendChild(exploreIndexFrag);
+
 }
 
 function openCollection(coll) {
@@ -2062,7 +2073,9 @@ function renderCollectionDetail(coll) {
   });
 
   const listEl = document.getElementById('collPlaceList');
+  const exploreDetailFrag = document.createDocumentFragment();
   sorted.forEach((p, i) => {
+
     const saved = isSavedPlace(p.name);
     const li = document.createElement('li');
     li.className = 'coll-place animate-in';
@@ -2120,8 +2133,10 @@ function renderCollectionDetail(coll) {
       });
     }
 
-    listEl.appendChild(li);
+    exploreDetailFrag.appendChild(li);
   });
+  listEl.appendChild(exploreDetailFrag);
+
 }
 
 /* ══════════════════════════════════════════════
