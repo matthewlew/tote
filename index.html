@@ -2203,6 +2203,29 @@ function bindEvents() {
       return;
     }
 
+    /* Escape to close/back */
+    if (e.key === 'Escape') {
+      if (st.screen === 's-nbhd') {
+        e.preventDefault();
+        showScreen('s-location');
+        const btnBrowse = document.getElementById('btnBrowseNbhd');
+        if (btnBrowse) btnBrowse.focus({ preventScroll: true });
+        return;
+      }
+      if (st.screen === 's-app' && st.tab === 'explore' && !document.getElementById('exploreDetail').hidden) {
+        e.preventDefault();
+        closeCollection();
+        return;
+      }
+      if (st.screen === 's-app' && st.tab === 'list' && st.openId !== null) {
+        e.preventDefault();
+        const row = document.querySelector('.place[data-pid="' + st.openId + '"] .p-row');
+        toggleItem(st.openId);
+        if (row) row.focus({ preventScroll: true });
+        return;
+      }
+    }
+
     /* Tab Switch: Left/Right arrows */
     if (st.screen === 's-app' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
       e.preventDefault();
