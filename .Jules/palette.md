@@ -17,3 +17,7 @@
 ## 2026-03-17 - Actionable Empty States
 **Learning:** Empty list states (like the "Nothing in this category" view) without direct call-to-actions create dead-ends for the user. When users are told what they *could* do (e.g., "Add places from your Google Maps list"), forcing them to manually discover how to do so (by hunting for the Import tab) adds friction to the onboarding flow.
 **Action:** Always provide an explicit, actionable Call-To-Action (CTA) button directly within empty state containers to route users smoothly to the solution, using existing UI components like `.bt-add`.
+
+## 2026-03-18 - Escape Key Navigation and Focus Restoration
+**Learning:** Adding comprehensive keyboard accessibility means more than just tab support and 'Enter' interactions. When users navigate deep into views (like expanding a list item, opening an explore collection, or opening the neighborhood picker modal), providing an 'Escape' key shortcut to back out is an expected accessibility standard. Importantly, simply closing the view is not enough; focus must be programmatically returned to the original trigger element (using `focus({ preventScroll: true })` to prevent jarring viewport jumps) to maintain the logical keyboard flow.
+**Action:** Always implement an explicit `Escape` key handler for dismissible overlays, modals, and expanded states, and ensure that programmatic focus is meticulously restored to the element that originally triggered the view, without disrupting the scroll position.
