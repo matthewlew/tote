@@ -17,3 +17,6 @@
 ## 2026-03-17 - Actionable Empty States
 **Learning:** Empty list states (like the "Nothing in this category" view) without direct call-to-actions create dead-ends for the user. When users are told what they *could* do (e.g., "Add places from your Google Maps list"), forcing them to manually discover how to do so (by hunting for the Import tab) adds friction to the onboarding flow.
 **Action:** Always provide an explicit, actionable Call-To-Action (CTA) button directly within empty state containers to route users smoothly to the solution, using existing UI components like `.bt-add`.
+## 2024-05-18 - Escape Key to Dismiss Transient States
+**Learning:** Users naturally press the Escape key to close expanded UI states, such as place details or collections. Missing this shortcut breaks keyboard navigation expectations.
+**Action:** Always map the Escape key to close transient or expanded views, ensuring accessible keyboard navigation out of modal-like states.
