@@ -1319,16 +1319,20 @@ function updateLocUI() {
 /* ══════════════════════════════════════════════
    NEIGHBORHOOD PICKER
 ══════════════════════════════════════════════ */
+/* ⚡ Bolt Optimization: Batch DOM Updates in Neighborhoods
+   What: Added DocumentFragment for neighborhood list rendering.
+   Why: Appending multiple elements to the DOM in a loop causes layout thrashing.
+   Impact: O(1) DOM reflows instead of O(N). */
 function renderNeighborhoods() {
   const container = document.getElementById('nbhdList');
   container.innerHTML = '';
   const boroughs = [...new Set(NEIGHBORHOODS.map(n => n.borough))];
+  const nbhdFrag = document.createDocumentFragment();
   boroughs.forEach(b => {
     const lbl = document.createElement('div');
     lbl.className = 'nbhd-borough-label';
     lbl.textContent = b;
-    container.appendChild(lbl);
-
+    nbhdFrag.appendChild(lbl);
     NEIGHBORHOODS.filter(n => n.borough === b).forEach(nbhd => {
       const nearby = PLACES.filter(p =>
         haversine(nbhd.lat, nbhd.lng, p.lat, p.lng) < 2.5
@@ -1344,9 +1348,10 @@ function renderNeighborhoods() {
           <span class="nbhd-arr">→</span>
         </span>`;
       btn.addEventListener('click', () => selectNeighborhood(nbhd));
-      container.appendChild(btn);
+      nbhdFrag.appendChild(btn);
     });
   });
+  container.appendChild(nbhdFrag);
 }
 
 function selectNeighborhood(nbhd) {
@@ -1366,6 +1371,10 @@ function selectNeighborhood(nbhd) {
    LIST — only called on initial load + filter change
    Toggle is handled by toggleItem() — NO re-render
 ══════════════════════════════════════════════ */
+/* ⚡ Bolt Optimization: Batch DOM Updates in Lists
+   What: Added DocumentFragment for list rendering.
+   Why: Appending multiple elements to the DOM in a loop causes layout thrashing.
+   Impact: O(1) DOM reflows instead of O(N). */
 function renderList(animate = false) {
   const listEl  = document.getElementById('list');
   const emptyEl = document.getElementById('empty');
@@ -1378,6 +1387,8 @@ function renderList(animate = false) {
 
   if (!items.length) { emptyEl.classList.add('show'); return; }
   emptyEl.classList.remove('show');
+
+  const listFrag = document.createDocumentFragment();
 
   items.forEach((p, i) => {
     const li = document.createElement('li');
@@ -1427,8 +1438,11 @@ function renderList(animate = false) {
         </div>
       </div>`;
 
-    listEl.appendChild(li);
+    listFrag.appendChild(li);
+
   });
+
+  listEl.appendChild(listFrag);
 
 }
 
@@ -1956,6 +1970,10 @@ function isSavedPlace(name) {
   return PLACES.some(p => norm(p.name) === norm(name));
 }
 
+/* ⚡ Bolt Optimization: Batch DOM Updates in Explore Index
+   What: Added DocumentFragment for explore index list rendering.
+   Why: Appending multiple elements to the DOM in a loop causes layout thrashing.
+   Impact: O(1) DOM reflows instead of O(N). */
 function renderExploreIndex() {
   const listEl  = document.getElementById('collList');
   const nEl     = document.getElementById('exploreResN');
@@ -1968,6 +1986,8 @@ function renderExploreIndex() {
     near1: nearbyCount(c, 1),
     near2: nearbyCount(c, 2.5),
   })).sort((a, b) => b.near1 - a.near1 || b.near2 - a.near2);
+
+  const collFrag = document.createDocumentFragment();
 
   sorted.forEach(coll => {
     const card = document.createElement('div');
@@ -1995,8 +2015,11 @@ function renderExploreIndex() {
     card.addEventListener('keydown', e => {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCollection(coll); }
     });
-    listEl.appendChild(card);
+    collFrag.appendChild(card);
+
   });
+
+  listEl.appendChild(collFrag);
 }
 
 function openCollection(coll) {
@@ -2010,6 +2033,10 @@ function closeCollection() {
   document.getElementById('exploreIndex').hidden  = false;
 }
 
+/* ⚡ Bolt Optimization: Batch DOM Updates in Collection Detail
+   What: Added DocumentFragment for collection detail list rendering.
+   Why: Appending multiple elements to the DOM in a loop causes layout thrashing.
+   Impact: O(1) DOM reflows instead of O(N). */
 function renderCollectionDetail(coll) {
   const detailEl = document.getElementById('exploreDetail');
 
@@ -2062,6 +2089,7 @@ function renderCollectionDetail(coll) {
   });
 
   const listEl = document.getElementById('collPlaceList');
+  const detailFrag = document.createDocumentFragment();
   sorted.forEach((p, i) => {
     const saved = isSavedPlace(p.name);
     const li = document.createElement('li');
@@ -2120,8 +2148,9 @@ function renderCollectionDetail(coll) {
       });
     }
 
-    listEl.appendChild(li);
+    detailFrag.appendChild(li);
   });
+  listEl.appendChild(detailFrag);
 }
 
 /* ══════════════════════════════════════════════
