@@ -17,3 +17,7 @@
 ## 2026-03-17 - Actionable Empty States
 **Learning:** Empty list states (like the "Nothing in this category" view) without direct call-to-actions create dead-ends for the user. When users are told what they *could* do (e.g., "Add places from your Google Maps list"), forcing them to manually discover how to do so (by hunting for the Import tab) adds friction to the onboarding flow.
 **Action:** Always provide an explicit, actionable Call-To-Action (CTA) button directly within empty state containers to route users smoothly to the solution, using existing UI components like `.bt-add`.
+
+## 2026-03-20 - Escape Key and Accessible Forms
+**Learning:** Expanding items and opening detailed views trap keyboard users if there is no standard way to back out without tabbing backwards extensively. Furthermore, missing `aria-label`s on form inputs, even with placeholders, provide poor context to screen readers.
+**Action:** Always implement an `Escape` key handler that restores focus to the triggering element when dismissing temporary/expanded views, and ensure all inputs have explicit `aria-label`s.
