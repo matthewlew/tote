@@ -1077,7 +1077,7 @@
       <!-- ── Link mode ── -->
       <div id="importModeLink" class="import-mode-section">
         <div class="import-field">
-          <input class="import-input" id="importInput" type="url" inputmode="url"
+          <input class="import-input" aria-label="Google Maps Place Link" id="importInput" type="url" inputmode="url"
             autocomplete="off" autocorrect="off" spellcheck="false"
             placeholder="https://maps.app.goo.gl/… or maps.google.com/…" />
         </div>
@@ -1115,7 +1115,7 @@
       <!-- ── Paste mode ── -->
       <div id="importModePaste" class="import-mode-section" hidden>
         <div class="import-field import-field-area">
-          <textarea class="import-textarea" id="importPasteArea"
+          <textarea class="import-textarea" aria-label="Paste Google Maps list text" id="importPasteArea"
             placeholder="Paste your list here — one place per line, or copied directly from Google Maps…"></textarea>
         </div>
 
@@ -2191,6 +2191,25 @@ function bindEvents() {
   document.addEventListener('keydown', e => {
     /* Ignore if focused on input/textarea */
     if (['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+
+    /* Escape handling */
+    if (e.key === 'Escape') {
+      if (st.screen === 's-app' && st.tab === 'list' && st.openId !== null) {
+        e.preventDefault();
+        const activeId = st.openId;
+        toggleItem(st.openId);
+        const row = document.querySelector(`.place[data-pid="${activeId}"] .p-row`);
+        if (row) row.focus({ preventScroll: true });
+        return;
+      }
+      if (st.screen === 's-app' && st.tab === 'explore' && !document.getElementById('exploreDetail').hidden) {
+        e.preventDefault();
+        closeCollection();
+        /* Focus management for collections would require tracking the last active collection card,
+           but for now closing it is the priority */
+        return;
+      }
+    }
 
     /* Location shortcut */
     if (e.key === 'l' || e.key === 'L') {
