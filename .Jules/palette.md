@@ -17,3 +17,7 @@
 ## 2026-03-17 - Actionable Empty States
 **Learning:** Empty list states (like the "Nothing in this category" view) without direct call-to-actions create dead-ends for the user. When users are told what they *could* do (e.g., "Add places from your Google Maps list"), forcing them to manually discover how to do so (by hunting for the Import tab) adds friction to the onboarding flow.
 **Action:** Always provide an explicit, actionable Call-To-Action (CTA) button directly within empty state containers to route users smoothly to the solution, using existing UI components like `.bt-add`.
+
+## 2026-03-18 - Keyboard Navigation with Escape Key
+**Learning:** Expanding custom list items via Enter or Space is useful, but keyboard users heavily rely on the `Escape` key to collapse overlays, detail views, or expanded lists without having to tab backwards. Omitting `Escape` support disrupts the fluidity of navigation.
+**Action:** Always bind the `Escape` key globally (when appropriate) to gracefully dismiss active expanded states, returning focus smoothly to the previously active element to maintain context.
