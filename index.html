@@ -2254,7 +2254,7 @@ function bindEvents() {
 
       const nextEl = focusable[idx];
       if (nextEl) {
-        nextEl.focus();
+        nextEl.focus({ preventScroll: true });
         nextEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
     } else if (st.screen === 's-app' && st.tab === 'explore' && !document.getElementById('exploreIndex').hidden && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
@@ -2275,7 +2275,7 @@ function bindEvents() {
 
        const nextEl = focusable[idx];
        if (nextEl) {
-         nextEl.focus();
+         nextEl.focus({ preventScroll: true });
          nextEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
        }
     } else if (st.screen === 's-nbhd' && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
@@ -2296,9 +2296,21 @@ function bindEvents() {
 
        const nextEl = focusable[idx];
        if (nextEl) {
-         nextEl.focus();
+         nextEl.focus({ preventScroll: true });
          nextEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
        }
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      if (st.openId !== null) {
+        const idToClose = st.openId;
+        toggleItem(idToClose);
+        const row = document.querySelector(`.place[data-pid="${idToClose}"] .p-row`);
+        if (row) row.focus({ preventScroll: true });
+      } else if (st.screen === 's-app' && st.tab === 'explore' && !document.getElementById('exploreDetail').hidden) {
+        closeCollection();
+        const firstCard = document.querySelector('.coll-card');
+        if (firstCard) firstCard.focus({ preventScroll: true });
+      }
     }
   });
 }
