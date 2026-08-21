@@ -2192,6 +2192,26 @@ function bindEvents() {
     /* Ignore if focused on input/textarea */
     if (['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
 
+    /* Escape key handler: close open list items or collection details */
+    if (e.key === 'Escape') {
+      if (st.openId !== null) {
+        e.preventDefault();
+        const closedId = st.openId;
+        toggleItem(closedId);
+        const row = document.querySelector(`.place[data-pid="${closedId}"] .p-row`);
+        if (row) {
+           row.focus({ preventScroll: true });
+           row.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+        return;
+      }
+      if (!document.getElementById('exploreDetail').hidden) {
+        e.preventDefault();
+        closeCollection();
+        return;
+      }
+    }
+
     /* Location shortcut */
     if (e.key === 'l' || e.key === 'L') {
       e.preventDefault();
