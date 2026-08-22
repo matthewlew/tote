@@ -17,3 +17,11 @@
 ## 2026-03-17 - Actionable Empty States
 **Learning:** Empty list states (like the "Nothing in this category" view) without direct call-to-actions create dead-ends for the user. When users are told what they *could* do (e.g., "Add places from your Google Maps list"), forcing them to manually discover how to do so (by hunting for the Import tab) adds friction to the onboarding flow.
 **Action:** Always provide an explicit, actionable Call-To-Action (CTA) button directly within empty state containers to route users smoothly to the solution, using existing UI components like `.bt-add`.
+
+## 2026-08-22 - Smooth Scroll Focus Jump Artifacts
+**Learning:** When programmatically focusing elements (`element.focus()`) while simultaneously triggering a smooth scroll animation (`element.scrollIntoView({ behavior: 'smooth' })`), the browser's default focus behavior abruptly snaps the viewport to the element, violently interrupting the smooth scroll animation.
+**Action:** Always use `element.focus({ preventScroll: true })` when manually managing focus alongside custom scrolling logic to prevent viewport jumping.
+
+## 2026-08-22 - Keyboard State Reset via Escape Key
+**Learning:** Keyboard-driven users lack a native, accessible way to close contextual overlays, expanded list items, or detailed views if there is no explicit keybound action, trapping them in active states. Relying solely on explicit "Close" buttons forces excessive `Tab` navigation.
+**Action:** Always bind the `Escape` key at the document level to gracefully clear or close the currently active UI state (like `toggleItem(st.openId)` or `closeCollection()`), returning the interface to a baseline state.
