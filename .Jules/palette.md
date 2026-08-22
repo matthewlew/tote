@@ -17,3 +17,7 @@
 ## 2026-03-17 - Actionable Empty States
 **Learning:** Empty list states (like the "Nothing in this category" view) without direct call-to-actions create dead-ends for the user. When users are told what they *could* do (e.g., "Add places from your Google Maps list"), forcing them to manually discover how to do so (by hunting for the Import tab) adds friction to the onboarding flow.
 **Action:** Always provide an explicit, actionable Call-To-Action (CTA) button directly within empty state containers to route users smoothly to the solution, using existing UI components like `.bt-add`.
+
+## 2026-03-20 - Keyboard Navigation Escape Hatch
+**Learning:** Providing an intuitive way to close expanded panels or open collections using the `Escape` key greatly improves keyboard accessibility, as it prevents users from having to navigate backwards.
+**Action:** Always map the `Escape` key to close any active modal-like elements or expanded list items.
