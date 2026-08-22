@@ -2254,7 +2254,7 @@ function bindEvents() {
 
       const nextEl = focusable[idx];
       if (nextEl) {
-        nextEl.focus();
+        nextEl.focus({ preventScroll: true });
         nextEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
     } else if (st.screen === 's-app' && st.tab === 'explore' && !document.getElementById('exploreIndex').hidden && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
@@ -2275,7 +2275,7 @@ function bindEvents() {
 
        const nextEl = focusable[idx];
        if (nextEl) {
-         nextEl.focus();
+         nextEl.focus({ preventScroll: true });
          nextEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
        }
     } else if (st.screen === 's-nbhd' && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
@@ -2296,9 +2296,24 @@ function bindEvents() {
 
        const nextEl = focusable[idx];
        if (nextEl) {
-         nextEl.focus();
+         nextEl.focus({ preventScroll: true });
          nextEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
        }
+    }
+
+    /* Escape key handler for accessible UI state clearing */
+    if (e.key === 'Escape') {
+      if (st.screen === 's-app') {
+        if (st.openId !== null) {
+          e.preventDefault();
+          toggleItem(st.openId);
+          return;
+        } else if (st.tab === 'explore' && !document.getElementById('exploreDetail').hidden) {
+          e.preventDefault();
+          closeCollection();
+          return;
+        }
+      }
     }
   });
 }
