@@ -17,3 +17,7 @@
 ## 2026-03-17 - Actionable Empty States
 **Learning:** Empty list states (like the "Nothing in this category" view) without direct call-to-actions create dead-ends for the user. When users are told what they *could* do (e.g., "Add places from your Google Maps list"), forcing them to manually discover how to do so (by hunting for the Import tab) adds friction to the onboarding flow.
 **Action:** Always provide an explicit, actionable Call-To-Action (CTA) button directly within empty state containers to route users smoothly to the solution, using existing UI components like `.bt-add`.
+
+## 2026-03-18 - Form Input Accessibility
+**Learning:** Tote's input fields (like the import textboxes) use a wrapper element (`.import-field`) for styling while explicitly removing the outline (`outline: none`) on the internal `<input>` or `<textarea>`. This completely removes focus visibility for keyboard users.
+**Action:** When styling inputs this way, always apply `:focus-within` to the wrapper element to restore a visible focus ring, and ensure placeholder-only inputs receive an explicit `aria-label`.
