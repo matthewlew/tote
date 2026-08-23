@@ -2235,6 +2235,20 @@ function bindEvents() {
       return;
     }
 
+    /* Escape handling: Close expanded items or modals */
+    if (e.key === 'Escape') {
+      if (st.screen === 's-nbhd') {
+        showScreen('s-location');
+      } else if (st.screen === 's-app') {
+        if (st.tab === 'list' && st.openId !== null) {
+          toggleItem(st.openId);
+        } else if (st.tab === 'explore' && !document.getElementById('exploreDetail').hidden) {
+          closeCollection();
+        }
+      }
+      return;
+    }
+
     /* List item navigation: Up/Down arrows */
     if (st.screen === 's-app' && (st.tab === 'list' || (st.tab === 'explore' && !document.getElementById('exploreDetail').hidden)) && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
       e.preventDefault();
