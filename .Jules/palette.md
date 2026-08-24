@@ -17,3 +17,7 @@
 ## 2026-03-17 - Actionable Empty States
 **Learning:** Empty list states (like the "Nothing in this category" view) without direct call-to-actions create dead-ends for the user. When users are told what they *could* do (e.g., "Add places from your Google Maps list"), forcing them to manually discover how to do so (by hunting for the Import tab) adds friction to the onboarding flow.
 **Action:** Always provide an explicit, actionable Call-To-Action (CTA) button directly within empty state containers to route users smoothly to the solution, using existing UI components like `.bt-add`.
+
+## 2026-03-22 - Escape Key Support for Contexts
+**Learning:** Users who navigate predominantly with the keyboard rely on the `Escape` key to quickly back out of temporary contexts, such as open list items, collection details, or overlay screens like neighborhood selection.
+**Action:** Always map the `Escape` key to the logical "close" or "back" action for any active modal, expanded item, or detail view to ensure a seamless keyboard experience.
