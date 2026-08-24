@@ -2214,6 +2214,27 @@ function bindEvents() {
       return;
     }
 
+    /* Escape to close modals, contexts, or items */
+    if (e.key === 'Escape') {
+      if (st.screen === 's-nbhd') {
+        e.preventDefault();
+        showScreen('s-location');
+        return;
+      }
+      if (st.screen === 's-app') {
+        if (st.tab === 'explore' && !document.getElementById('exploreDetail').hidden) {
+          e.preventDefault();
+          closeCollection();
+          return;
+        }
+        if (st.tab === 'list' && st.openId !== null) {
+          e.preventDefault();
+          toggleItem(st.openId);
+          return;
+        }
+      }
+    }
+
     /* Category switch: 1-6 */
     if (st.screen === 's-app' && st.tab === 'list' && /^[1-6]$/.test(e.key)) {
       e.preventDefault();
