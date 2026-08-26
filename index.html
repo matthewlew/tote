@@ -2192,8 +2192,19 @@ function bindEvents() {
     /* Ignore if focused on input/textarea */
     if (['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
 
+    /* Dismiss context (Escape) */
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      if (st.openId !== null) {
+        toggleItem(st.openId);
+      } else if (!document.getElementById('exploreDetail').hidden) {
+        closeCollection();
+      }
+      return;
+    }
+
     /* Location shortcut */
-    if (e.key === 'l' || e.key === 'L') {
+    if (!e.ctrlKey && !e.metaKey && (e.key === 'l' || e.key === 'L')) {
       e.preventDefault();
       if (st.screen === 's-location') {
         simulateGPS(); /* or requestGeo() in prod */
@@ -2254,7 +2265,7 @@ function bindEvents() {
 
       const nextEl = focusable[idx];
       if (nextEl) {
-        nextEl.focus();
+        nextEl.focus({ preventScroll: true });
         nextEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
     } else if (st.screen === 's-app' && st.tab === 'explore' && !document.getElementById('exploreIndex').hidden && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
@@ -2275,7 +2286,7 @@ function bindEvents() {
 
        const nextEl = focusable[idx];
        if (nextEl) {
-         nextEl.focus();
+         nextEl.focus({ preventScroll: true });
          nextEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
        }
     } else if (st.screen === 's-nbhd' && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
@@ -2296,7 +2307,7 @@ function bindEvents() {
 
        const nextEl = focusable[idx];
        if (nextEl) {
-         nextEl.focus();
+         nextEl.focus({ preventScroll: true });
          nextEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
        }
     }
