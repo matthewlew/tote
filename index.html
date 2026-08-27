@@ -2192,8 +2192,27 @@ function bindEvents() {
     /* Ignore if focused on input/textarea */
     if (['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
 
+    /* Escape: dismiss UI layers */
+    if (e.key === 'Escape' && !e.ctrlKey && !e.metaKey) {
+      if (st.openId !== null) {
+        toggleItem(st.openId);
+        e.preventDefault();
+        return;
+      }
+      if (!document.getElementById('exploreDetail').hidden) {
+        closeCollection();
+        e.preventDefault();
+        return;
+      }
+      if (st.screen === 's-nbhd') {
+        showScreen('s-location');
+        e.preventDefault();
+        return;
+      }
+    }
+
     /* Location shortcut */
-    if (e.key === 'l' || e.key === 'L') {
+    if ((e.key === 'l' || e.key === 'L') && !e.ctrlKey && !e.metaKey) {
       e.preventDefault();
       if (st.screen === 's-location') {
         simulateGPS(); /* or requestGeo() in prod */
@@ -2204,7 +2223,7 @@ function bindEvents() {
     }
 
     /* Tab Switch: Left/Right arrows */
-    if (st.screen === 's-app' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+    if (st.screen === 's-app' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !e.ctrlKey && !e.metaKey) {
       e.preventDefault();
       const tabs = ['list', 'explore', 'import'];
       let idx = tabs.indexOf(st.tab);
@@ -2215,7 +2234,7 @@ function bindEvents() {
     }
 
     /* Category switch: 1-6 */
-    if (st.screen === 's-app' && st.tab === 'list' && /^[1-6]$/.test(e.key)) {
+    if (st.screen === 's-app' && st.tab === 'list' && /^[1-6]$/.test(e.key) && !e.ctrlKey && !e.metaKey) {
       e.preventDefault();
       const catIdx = parseInt(e.key) - 1;
       if (catIdx >= 0 && catIdx < CATS.length) {
@@ -2236,7 +2255,7 @@ function bindEvents() {
     }
 
     /* List item navigation: Up/Down arrows */
-    if (st.screen === 's-app' && (st.tab === 'list' || (st.tab === 'explore' && !document.getElementById('exploreDetail').hidden)) && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+    if (st.screen === 's-app' && (st.tab === 'list' || (st.tab === 'explore' && !document.getElementById('exploreDetail').hidden)) && (e.key === 'ArrowUp' || e.key === 'ArrowDown') && !e.ctrlKey && !e.metaKey) {
       e.preventDefault();
       const container = st.tab === 'list' ? document.getElementById('list') : document.getElementById('collPlaceList');
       if (!container) return;
@@ -2254,10 +2273,10 @@ function bindEvents() {
 
       const nextEl = focusable[idx];
       if (nextEl) {
-        nextEl.focus();
+        nextEl.focus({ preventScroll: true });
         nextEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
-    } else if (st.screen === 's-app' && st.tab === 'explore' && !document.getElementById('exploreIndex').hidden && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+    } else if (st.screen === 's-app' && st.tab === 'explore' && !document.getElementById('exploreIndex').hidden && (e.key === 'ArrowUp' || e.key === 'ArrowDown') && !e.ctrlKey && !e.metaKey) {
        e.preventDefault();
        const container = document.getElementById('collList');
        if (!container) return;
@@ -2275,10 +2294,10 @@ function bindEvents() {
 
        const nextEl = focusable[idx];
        if (nextEl) {
-         nextEl.focus();
+         nextEl.focus({ preventScroll: true });
          nextEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
        }
-    } else if (st.screen === 's-nbhd' && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+    } else if (st.screen === 's-nbhd' && (e.key === 'ArrowUp' || e.key === 'ArrowDown') && !e.ctrlKey && !e.metaKey) {
        e.preventDefault();
        const container = document.getElementById('nbhdList');
        if (!container) return;
@@ -2296,7 +2315,7 @@ function bindEvents() {
 
        const nextEl = focusable[idx];
        if (nextEl) {
-         nextEl.focus();
+         nextEl.focus({ preventScroll: true });
          nextEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
        }
     }
