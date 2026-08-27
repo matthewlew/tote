@@ -17,3 +17,7 @@
 ## 2026-03-17 - Actionable Empty States
 **Learning:** Empty list states (like the "Nothing in this category" view) without direct call-to-actions create dead-ends for the user. When users are told what they *could* do (e.g., "Add places from your Google Maps list"), forcing them to manually discover how to do so (by hunting for the Import tab) adds friction to the onboarding flow.
 **Action:** Always provide an explicit, actionable Call-To-Action (CTA) button directly within empty state containers to route users smoothly to the solution, using existing UI components like `.bt-add`.
+
+## 2026-03-18 - Escape Key Dismissal for Custom UI States
+**Learning:** Keyboard users expect the Escape key to consistently dismiss active temporary views (like expanded list items or detail overlays). Missing this handler forces users to navigate backward awkwardly, breaking intuitive keyboard flow.
+**Action:** Always implement global 'Escape' key handlers to dismiss custom non-native UI overlays, ensuring to check for modifier keys and sequence the logic to close the most localized nested active layer first.
