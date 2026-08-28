@@ -17,3 +17,7 @@
 ## 2026-03-17 - Actionable Empty States
 **Learning:** Empty list states (like the "Nothing in this category" view) without direct call-to-actions create dead-ends for the user. When users are told what they *could* do (e.g., "Add places from your Google Maps list"), forcing them to manually discover how to do so (by hunting for the Import tab) adds friction to the onboarding flow.
 **Action:** Always provide an explicit, actionable Call-To-Action (CTA) button directly within empty state containers to route users smoothly to the solution, using existing UI components like `.bt-add`.
+
+## 2026-03-18 - Hierarchical Escape and Native Shortcut Conflicts
+**Learning:** Implementing custom keyboard shortcuts (like `l` for location) without checking modifier keys (`e.ctrlKey`, `e.metaKey`) violently overrides standard browser functions (like `Cmd/Ctrl+L` for the address bar), breaking user expectations. Furthermore, a global `Escape` handler must prioritize the most localized active layer first (expanded items -> detailed views -> contextual screens) to avoid unintentionally navigating the user away from their primary context.
+**Action:** Always explicitly verify modifier keys are false for single-letter custom shortcuts. Sequence `Escape` dismissals from innermost UI state to outermost.
