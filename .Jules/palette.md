@@ -17,3 +17,7 @@
 ## 2026-03-17 - Actionable Empty States
 **Learning:** Empty list states (like the "Nothing in this category" view) without direct call-to-actions create dead-ends for the user. When users are told what they *could* do (e.g., "Add places from your Google Maps list"), forcing them to manually discover how to do so (by hunting for the Import tab) adds friction to the onboarding flow.
 **Action:** Always provide an explicit, actionable Call-To-Action (CTA) button directly within empty state containers to route users smoothly to the solution, using existing UI components like `.bt-add`.
+
+## 2026-03-18 - Escape Key as a Universal Escape Hatch
+**Learning:** Custom UI states like expanded list items, detail views, and full-screen pickers are effectively modal contexts for the user. When these are implemented without native `<dialog>` elements, they often lack standard `Escape` key handlers. This traps keyboard users inside a view or forces them to hunt for a "Back" button, breaking their mental model of navigation.
+**Action:** Always implement a global `Escape` key handler to dismiss custom non-native UI states. Sequence the conditional checks to prioritize the most localized or nested active layer first (e.g., expanded items before contextual screens) to prevent unintentionally navigating away from the primary context.
