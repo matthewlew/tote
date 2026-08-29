@@ -17,3 +17,7 @@
 ## 2026-03-17 - Actionable Empty States
 **Learning:** Empty list states (like the "Nothing in this category" view) without direct call-to-actions create dead-ends for the user. When users are told what they *could* do (e.g., "Add places from your Google Maps list"), forcing them to manually discover how to do so (by hunting for the Import tab) adds friction to the onboarding flow.
 **Action:** Always provide an explicit, actionable Call-To-Action (CTA) button directly within empty state containers to route users smoothly to the solution, using existing UI components like `.bt-add`.
+
+## 2025-01-20 - Escape Key Context Handling
+**Learning:** When adding keyboard shortcuts like 'Escape' to dismiss non-native custom UI states (like expanded list rows or modal-like detail views), the order of conditional checks is critical. The most specific or localized active layer (e.g., an expanded individual list item) must be checked and dismissed first, before checking broader contextual layers (e.g., an entire collection detail screen or a modal overlay). If broader checks happen first, users will unintentionally dismiss their primary context when they only meant to close a localized detail.
+**Action:** Always sequence custom escape key handlers from the most specific/localized state to the most general/broadest state to prevent unintended navigation or context loss.
