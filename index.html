@@ -2066,6 +2066,8 @@ function renderCollectionDetail(coll) {
     const saved = isSavedPlace(p.name);
     const li = document.createElement('li');
     li.className = 'coll-place animate-in';
+    li.setAttribute('tabindex', '0');
+    li.setAttribute('role', 'listitem');
     li.style.animationDelay = (i * 18) + 'ms';
 
     li.innerHTML = `
@@ -2191,6 +2193,25 @@ function bindEvents() {
   document.addEventListener('keydown', e => {
     /* Ignore if focused on input/textarea */
     if (['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+
+    /* Escape shortcut to dismiss modals/states */
+    if (e.key === 'Escape') {
+      if (st.openId !== null) {
+        e.preventDefault();
+        toggleItem(st.openId);
+        return;
+      }
+      if (!document.getElementById('exploreDetail').hidden) {
+        e.preventDefault();
+        closeCollection();
+        return;
+      }
+      if (st.screen === 's-nbhd') {
+        e.preventDefault();
+        showScreen('s-location');
+        return;
+      }
+    }
 
     /* Location shortcut */
     if (e.key === 'l' || e.key === 'L') {
