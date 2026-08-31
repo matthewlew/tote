@@ -1323,11 +1323,16 @@ function renderNeighborhoods() {
   const container = document.getElementById('nbhdList');
   container.innerHTML = '';
   const boroughs = [...new Set(NEIGHBORHOODS.map(n => n.borough))];
+  /* ⚡ Bolt Optimization: DocumentFragment Batching
+     What: Batched DOM appends using DocumentFragment.
+     Why: Prevents O(N) layout thrashing.
+     Impact: Reduces reflows to O(1). */
+  const fragNbhd = document.createDocumentFragment();
   boroughs.forEach(b => {
     const lbl = document.createElement('div');
     lbl.className = 'nbhd-borough-label';
     lbl.textContent = b;
-    container.appendChild(lbl);
+    fragNbhd.appendChild(lbl);
 
     NEIGHBORHOODS.filter(n => n.borough === b).forEach(nbhd => {
       const nearby = PLACES.filter(p =>
@@ -1344,9 +1349,10 @@ function renderNeighborhoods() {
           <span class="nbhd-arr">→</span>
         </span>`;
       btn.addEventListener('click', () => selectNeighborhood(nbhd));
-      container.appendChild(btn);
+      fragNbhd.appendChild(btn);
     });
   });
+  container.appendChild(fragNbhd);
 }
 
 function selectNeighborhood(nbhd) {
@@ -1379,6 +1385,11 @@ function renderList(animate = false) {
   if (!items.length) { emptyEl.classList.add('show'); return; }
   emptyEl.classList.remove('show');
 
+  /* ⚡ Bolt Optimization: DocumentFragment Batching
+     What: Batched DOM appends using DocumentFragment instead of appending directly to the DOM in a loop.
+     Why: Appending elements one by one causes O(N) layout thrashing and reflows.
+     Impact: Reduces reflows from O(N) to O(1), improving render performance. */
+  const fragList = document.createDocumentFragment();
   items.forEach((p, i) => {
     const li = document.createElement('li');
     li.className = 'place' + (animate ? ' animate-in' : '');
@@ -1427,9 +1438,9 @@ function renderList(animate = false) {
         </div>
       </div>`;
 
-    listEl.appendChild(li);
+    fragList.appendChild(li);
   });
-
+  listEl.appendChild(fragList);
 }
 
 /* ══════════════════════════════════════════════
@@ -1969,6 +1980,11 @@ function renderExploreIndex() {
     near2: nearbyCount(c, 2.5),
   })).sort((a, b) => b.near1 - a.near1 || b.near2 - a.near2);
 
+  /* ⚡ Bolt Optimization: DocumentFragment Batching
+     What: Batched DOM appends using DocumentFragment.
+     Why: Prevents O(N) layout thrashing.
+     Impact: Reduces reflows to O(1). */
+  const fragExplore = document.createDocumentFragment();
   sorted.forEach(coll => {
     const card = document.createElement('div');
     card.className = 'coll-card';
@@ -1995,8 +2011,9 @@ function renderExploreIndex() {
     card.addEventListener('keydown', e => {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCollection(coll); }
     });
-    listEl.appendChild(card);
+    fragExplore.appendChild(card);
   });
+  listEl.appendChild(fragExplore);
 }
 
 function openCollection(coll) {
@@ -2062,6 +2079,11 @@ function renderCollectionDetail(coll) {
   });
 
   const listEl = document.getElementById('collPlaceList');
+  /* ⚡ Bolt Optimization: DocumentFragment Batching
+     What: Batched DOM appends using DocumentFragment.
+     Why: Prevents O(N) layout thrashing.
+     Impact: Reduces reflows to O(1). */
+  const fragDetail = document.createDocumentFragment();
   sorted.forEach((p, i) => {
     const saved = isSavedPlace(p.name);
     const li = document.createElement('li');
@@ -2120,8 +2142,9 @@ function renderCollectionDetail(coll) {
       });
     }
 
-    listEl.appendChild(li);
+    fragDetail.appendChild(li);
   });
+  listEl.appendChild(fragDetail);
 }
 
 /* ══════════════════════════════════════════════
