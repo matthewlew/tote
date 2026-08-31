@@ -2192,8 +2192,21 @@ function bindEvents() {
     /* Ignore if focused on input/textarea */
     if (['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
 
+    /* Escape key to close open contexts */
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      if (st.openId !== null) {
+        toggleItem(st.openId);
+      } else if (!document.getElementById('exploreDetail').hidden) {
+        closeCollection();
+      } else if (st.screen === 's-nbhd') {
+        showScreen('s-location');
+      }
+      return;
+    }
+
     /* Location shortcut */
-    if (e.key === 'l' || e.key === 'L') {
+    if ((e.key === 'l' || e.key === 'L') && !e.ctrlKey && !e.metaKey) {
       e.preventDefault();
       if (st.screen === 's-location') {
         simulateGPS(); /* or requestGeo() in prod */
