@@ -2235,6 +2235,25 @@ function bindEvents() {
       return;
     }
 
+    /* Escape to dismiss active contexts */
+    if (e.key === 'Escape') {
+      if (st.screen === 's-app' && st.openId !== null) {
+        e.preventDefault();
+        toggleItem(st.openId);
+        return;
+      }
+      if (st.screen === 's-app' && st.tab === 'explore' && !document.getElementById('exploreDetail').hidden) {
+        e.preventDefault();
+        closeCollection();
+        return;
+      }
+      if (st.screen === 's-nbhd') {
+        e.preventDefault();
+        showScreen('s-location');
+        return;
+      }
+    }
+
     /* List item navigation: Up/Down arrows */
     if (st.screen === 's-app' && (st.tab === 'list' || (st.tab === 'explore' && !document.getElementById('exploreDetail').hidden)) && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
       e.preventDefault();
